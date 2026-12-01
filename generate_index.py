@@ -65,6 +65,8 @@ TRANSPOSED_DIR = "tonalites"  # sous-dossier de output/ : partitions transposée
 PARTITIONS_DIR = "partitions"
 GAMMES_DIR     = "gammes"
 LIENS_UTILES_MD = "liens_utiles.md"
+PDFJS_SRC = os.path.join("static", "pdfjs")  # vendored PDF.js (legacy build)
+PDFJS_DIR = "pdfjs"
 NOTES_PAGE = os.path.join("static", "notes-harmonica.html")  # built by notes_page.py
 
 # Password hash for the private page (override with PRIVATE_PASSWORD env var)
@@ -348,7 +350,7 @@ def _nav_link_html(direction: str, href: str, title: str) -> str:
 def _player_page_html(
     title: str, mp3_file: str, pdf_files: list[str], back_href: str, youtube_id: str = "",
     prev_href: str = "", prev_title: str = "", next_href: str = "", next_title: str = "",
-    compat_html: str = "",
+    compat_html: str = "", pdfjs_base: str = "pdfjs",
 ) -> str:
     prev_btn = _nav_link_html("prev", prev_href, prev_title)
     next_btn = _nav_link_html("next", next_href, next_title)
@@ -386,7 +388,8 @@ def _player_page_html(
     else:
         yt_toggle = yt_html = yt_script = ""
     pdf_html = "".join(
-        f"<iframe class='pdf-page' src='{escape(_cache_bust(f))}'></iframe>"
+        f"<div class='pdf-viewer' aria-busy='true' data-src='{escape(_cache_bust(f))}'>"
+        f"<a href='{escape(_cache_bust(f))}'>Ouvrir le PDF</a></div>"
         for f in pdf_files
     )
     return render(
@@ -396,7 +399,7 @@ def _player_page_html(
         prev_btn=prev_btn, next_btn=next_btn,
         yt_toggle=yt_toggle, yt_html=yt_html, yt_script=yt_script,
         audio_html=audio_html, audio_script=audio_script,
-        pdf_html=pdf_html, compat_html=compat_html,
+        pdf_html=pdf_html, compat_html=compat_html, pdfjs_base=pdfjs_base,
     )
 
 
@@ -426,6 +429,7 @@ def _write_player_page(
         prev_href=prev_href, prev_title=f"Précédent : {prev_title}" if prev_title else "",
         next_href=next_href, next_title=f"Suivant : {next_title}" if next_title else "",
         compat_html=compat_html,
+        pdfjs_base=os.path.relpath(os.path.join(OUTPUT_DIR, PDFJS_DIR), output_dir).replace(os.sep, "/"),
     )
     with open(os.path.join(output_dir, fname), "w", encoding="utf-8") as fh:
         fh.write(html)
@@ -742,6 +746,13 @@ def copy_notes_page() -> None:
     logger.info("✓ notes-harmonica.html copié")
 
 
+def copy_pdfjs() -> None:
+    """Copy the vendored PDF.js build used by the player pages into the output dir."""
+    dest = os.path.join(OUTPUT_DIR, PDFJS_DIR)
+    shutil.copytree(PDFJS_SRC, dest, dirs_exist_ok=True)
+    logger.info("✓ PDF.js copié")
+
+
 def generate_difficulte_html() -> None:
     """Document the difficulty formula of complexity.py, with its current weights."""
     c = complexity
@@ -936,6 +947,7 @@ def main() -> None:
     generate_liens_utiles_html()
     generate_difficulte_html()
     copy_notes_page()
+    copy_pdfjs()
     log_summary(songs)
 
 
