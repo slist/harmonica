@@ -5,11 +5,23 @@
   var viewers = Array.prototype.slice.call(document.querySelectorAll(".pdf-viewer"));
   if(!viewers.length) return;
 
+  // N'accepte qu'une URL http(s) de même origine (jamais javascript:, data:, ...).
+  function safeUrl(u){
+    try{
+      var url = new URL(u, location.href);
+      if((url.protocol === "http:" || url.protocol === "https:") && url.origin === location.origin)
+        return url.href;
+    }catch(e){}
+    return "";
+  }
+
   function fallback(v){
-    v.innerHTML = "";
+    var src = safeUrl(wantedSrc(v));
+    while(v.firstChild) v.removeChild(v.firstChild);
+    if(!src) return;
     var f = document.createElement("iframe");
     f.className = "pdf-page";
-    f.src = wantedSrc(v);
+    f.src = src;
     v.appendChild(f);
   }
 
