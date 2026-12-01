@@ -97,6 +97,31 @@ jobs:
           find partitions -maxdepth 1 -type f -name "*.ly" -print0 \
             | xargs -0 -P$(nproc) -I{} bash -c 'compile_file "$@"' _ {}
 
+      - name: Compile mobile (small page) scores (PDF)
+        run: |
+          set -euo pipefail
+          mkdir -p output/mobile
+
+          source scripts/ci/strip_ci_ignored.sh
+
+          # Page étroite pour téléphone (-dmobile, voir include/style.ly) : les pages
+          # joueur l'utilisent sur écran étroit. PDF uniquement, diatonique + chromatique.
+          compile_mobile() {
+            local file="$1"
+            local base tmp_file
+            base=$(basename "${file}" .ly)
+
+            tmp_file=$(strip_ci_ignored "${file}")
+            trap 'rm -f "${tmp_file}"' RETURN
+
+            lilypond --formats=pdf -dmobile -dcompile-diatonique  -o "output/mobile/${base}_diatonique"  "${tmp_file}" || { echo "❌ Failed: ${base} (mobile diatonique)";  return 1; }
+            lilypond --formats=pdf -dmobile -dcompile-chromatique -o "output/mobile/${base}_chromatique" "${tmp_file}" || { echo "❌ Failed: ${base} (mobile chromatique)"; return 1; }
+          }
+          export -f compile_mobile
+
+          find partitions -maxdepth 1 -type f -name "*.ly" -print0 \
+            | xargs -0 -P$(nproc) -I{} bash -c 'compile_mobile "$@"' _ {}
+
       - name: Compile transposed diatonic scores (PDF)
         run: |
           set -euo pipefail

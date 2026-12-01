@@ -16,7 +16,7 @@
   }
 
   function fallback(v){
-    var src = safeUrl(v.getAttribute("data-src"));
+    var src = safeUrl(wantedSrc(v));
     while(v.firstChild) v.removeChild(v.firstChild);
     if(!src) return;
     var f = document.createElement("iframe");
@@ -57,13 +57,26 @@
     })(1);
   }
 
-  viewers.forEach(function(v){
-    v._canvases = [];
-    pdfjsLib.getDocument(v.getAttribute("data-src")).promise.then(function(doc){
+  // Sur écran étroit, on utilise la variante mobile (page étroite) si elle existe.
+  function wantedSrc(v){
+    var mobile = v.getAttribute("data-src-mobile");
+    return (mobile && window.innerWidth <= 600) ? mobile : v.getAttribute("data-src");
+  }
+
+  function load(v){
+    var src = wantedSrc(v);
+    if(v._doc && v._docSrc === src) return renderViewer(v);
+    return pdfjsLib.getDocument(src).promise.then(function(doc){
       v._doc = doc;
+      v._docSrc = src;
       v.removeAttribute("aria-busy");
       return renderViewer(v);
-    }).catch(function(){ fallback(v); });
+    });
+  }
+
+  viewers.forEach(function(v){
+    v._canvases = [];
+    load(v).catch(function(){ fallback(v); });
   });
 
   // Re-rendu quand la largeur change (rotation du téléphone, redimensionnement).
@@ -73,7 +86,7 @@
     lastWidth = window.innerWidth;
     clearTimeout(timer);
     timer = setTimeout(function(){
-      viewers.forEach(function(v){ if(v._doc) renderViewer(v).catch(function(){}); });
+      viewers.forEach(function(v){ if(v._doc) load(v).catch(function(){}); });
     }, 250);
   });
 })();

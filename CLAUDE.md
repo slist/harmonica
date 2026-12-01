@@ -57,6 +57,12 @@ PDF-only variants into `output/tonalites/<key>/`, for every diatonic Richter son
 `hidden = "true"` and `transposition = "false"` ones; `generate_index.py` links them from the player page
 (`compat_html_for`). Variants have no MIDI/MP3 (site size).
 
+**Mobile variants** (`-dmobile`): `include/style.ly` switches to a narrow 120×200 mm page, a smaller
+staff size and a stacked, centered title block. A dedicated CI step compiles diatonic + chromatic PDFs
+for every partition into `output/mobile/<base>_<tuning>.pdf`; `generate_index.py` adds them to the
+player page as `data-src-mobile`, and `templates/partials/pdfviewer.js` (PDF.js, vendored in
+`static/pdfjs/`) uses them on screens ≤ 600 px wide, falling back to the regular PDF.
+
 `scripts/ci/strip_ci_ignored.sh` strips a `.ly` file of everything from a
 `% CI-IGNORE-BELOW` marker onward before compilation — the safety net for manual test/scratch
 lines left at the bottom of a file during editing.
