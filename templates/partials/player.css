@@ -52,3 +52,16 @@ body{margin:0;font-family:'Public Sans',sans-serif;background:var(--bg);color:va
 #compat table{border-collapse:collapse;margin:.5em 0}
 #compat th,#compat td{padding:.25em .7em;border-bottom:1px solid var(--border);text-align:left}
 #compat tr.current{background:var(--control-bg)}
+@media (max-width:600px){
+  #player-bar{position:static;padding:.5em .6em}
+  #player-bar-top{gap:.5em .8em}
+  #player-bar h1{flex:1 1 100%;order:10;font-size:1.05em}
+  .theme-control label{display:none}
+  #player-bar-media audio{flex:1 1 100%;min-width:0;width:100%}
+  #audio-controls{width:100%}
+  #yt-block{flex-wrap:wrap;width:100%}
+  #yt-player{width:100%;height:auto;aspect-ratio:16/9}
+  #yt-controls{flex-direction:row;flex-wrap:wrap}
+  .pdf-page{height:90vh}
+  #compat{margin:.5em .6em}
+}
