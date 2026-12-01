@@ -61,6 +61,7 @@ COUNTRY_NAMES: dict[str, str] = {
 
 OUTPUT_DIR     = "output"
 HARP_ORDER = list(HARP_KEYS)  # C, Db, D, ..., B
+MOBILE_DIR = "mobile"  # sous-dossier de output/ : PDF en petit format pour téléphone (-dmobile)
 TRANSPOSED_DIR = "tonalites"  # sous-dossier de output/ : partitions transposées, par tonalité
 PARTITIONS_DIR = "partitions"
 GAMMES_DIR     = "gammes"
@@ -350,7 +351,7 @@ def _nav_link_html(direction: str, href: str, title: str) -> str:
 def _player_page_html(
     title: str, mp3_file: str, pdf_files: list[str], back_href: str, youtube_id: str = "",
     prev_href: str = "", prev_title: str = "", next_href: str = "", next_title: str = "",
-    compat_html: str = "", pdfjs_base: str = "pdfjs",
+    compat_html: str = "", pdfjs_base: str = "pdfjs", mobile_files: list[str] | None = None,
 ) -> str:
     prev_btn = _nav_link_html("prev", prev_href, prev_title)
     next_btn = _nav_link_html("next", next_href, next_title)
@@ -387,10 +388,12 @@ def _player_page_html(
         yt_script = render("partials/youtube_script.js", video_id=youtube_id).rstrip("\n")
     else:
         yt_toggle = yt_html = yt_script = ""
+    mobile_files = mobile_files or [""] * len(pdf_files)
     pdf_html = "".join(
-        f"<div class='pdf-viewer' aria-busy='true' data-src='{escape(_cache_bust(f))}'>"
-        f"<a href='{escape(_cache_bust(f))}'>Ouvrir le PDF</a></div>"
-        for f in pdf_files
+        f"<div class='pdf-viewer' aria-busy='true' data-src='{escape(_cache_bust(f))}'"
+        + (f" data-src-mobile='{escape(_cache_bust(m))}'" if m else "")
+        + f"><a href='{escape(_cache_bust(f))}'>Ouvrir le PDF</a></div>"
+        for f, m in zip(pdf_files, mobile_files)
     )
     return render(
         "player.html",
@@ -420,6 +423,11 @@ def _write_player_page(
 
     prev_href, prev_title = _neighbor(prev_song)
     next_href, next_title = _neighbor(next_song)
+    # PDF en petit format (CI : -dmobile -> output/mobile/), s'il a été compilé
+    mobile_files = [
+        f"{prefix}{MOBILE_DIR}/{f}" if os.path.isfile(os.path.join(output_dir, MOBILE_DIR, f)) else ""
+        for f in pdf_files
+    ]
     html = _player_page_html(
         title=f"{title} — {tuning.capitalize()}",
         mp3_file=mp3_file,
@@ -428,7 +436,7 @@ def _write_player_page(
         youtube_id=_youtube_video_id(youtube_url),
         prev_href=prev_href, prev_title=f"Précédent : {prev_title}" if prev_title else "",
         next_href=next_href, next_title=f"Suivant : {next_title}" if next_title else "",
-        compat_html=compat_html,
+        compat_html=compat_html, mobile_files=mobile_files,
         pdfjs_base=os.path.relpath(os.path.join(OUTPUT_DIR, PDFJS_DIR), output_dir).replace(os.sep, "/"),
     )
     with open(os.path.join(output_dir, fname), "w", encoding="utf-8") as fh:

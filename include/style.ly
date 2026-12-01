@@ -98,3 +98,30 @@ sectionTitle =
        }
      }
    #})
+%% ---------------------------------------------------------------------
+%% Variante mobile (option -dmobile) : page étroite pour les écrans de téléphone.
+%% Avec la même taille de portée, chaque ligne contient moins de mesures, mais le PDF
+%% affiché à la largeur de l'écran est ~1,8x plus lisible qu'une page A4.
+%% ---------------------------------------------------------------------
+#(define mobile-layout (and (ly:get-option 'mobile) #t))
+% Page étroite : titre et auteurs empilés et centrés (la mise en page A4 place les
+% compositeurs à droite du titre, ce qui déborde ici) ; portée un peu plus petite.
+#(if mobile-layout
+     (ly:parser-include-string "\\paper {
+  #(set-paper-size '(cons (* 120 mm) (* 200 mm)))
+  top-margin = 7\\mm
+  bottom-margin = 7\\mm
+  left-margin = 6\\mm
+  right-margin = 6\\mm
+  bookTitleMarkup = \\markup \\column {
+    \\fill-line { \\fontsize #4 \\bold \\fromproperty #'header:title }
+    \\fill-line { \\fontsize #1 \\fromproperty #'header:subtitle }
+    \\fill-line { \\fromproperty #'header:subsubtitle }
+    \\fill-line { \\fontsize #1 \\bold \\fromproperty #'header:instrument }
+    \\fill-line { \\fromproperty #'header:poet }
+    \\fill-line { \\fromproperty #'header:composer }
+    \\fill-line { \\fromproperty #'header:arranger }
+    \\vspace #0.5
+  }
+}
+\\layout { #(layout-set-staff-size 16) }"))
