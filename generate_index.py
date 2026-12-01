@@ -123,13 +123,14 @@ def parse_ly_metadata(ly_path: str) -> dict:
     metadata["composer"]             = find(rf'^\s*composer\s*=\s*"{_QUOTED}"', re.MULTILINE)
     if not metadata["composer"]:
         # Fallback: extract text from \markup { ... } form (skip URL strings)
-        m_markup = re.search(r'composer\s*=\s*\\markup\s*\{', content)
+        m_markup = re.search(r'composer\s*=\s*\\markup\s*(?:\\column\s*)?\{', content)
         if m_markup:
             block = brace_block(content, m_markup.end())
-            for s in re.findall(r'"([^"]+)"', block):
-                if not s.startswith('http') and s.strip():
-                    metadata["composer"] = s.strip()
-                    break
+            names = [s.strip() for s in re.findall(r'"([^"]+)"', block)
+                     if not s.startswith('http') and s.strip()]
+            # Plusieurs compositeurs : garder ceux avec dates "(1943–1997)", ignorer les mentions
+            dated = [n for n in names if re.search(r'\(\d{4}', n)]
+            metadata["composer"] = ", ".join(dated or names[:1])
     metadata["title"]                = find(rf'^\s*title\s*=\s*"{_QUOTED}"', re.MULTILINE)
     metadata["category"]             = find(rf'^\s*category\s*=\s*"{_QUOTED}"', re.MULTILINE) or "Non classée"
     metadata["instrument"]           = find(rf'^\s*instrument\s*=\s*"{_QUOTED}"', re.MULTILINE)
