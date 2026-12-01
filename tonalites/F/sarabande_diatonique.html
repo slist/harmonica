@@ -46,6 +46,9 @@ body{margin:0;font-family:'Public Sans',sans-serif;background:var(--bg);color:va
 #player-bar-media audio{flex:2 1 260px;min-width:200px}
 #no-audio{color:var(--muted);font-style:italic}
 .pdf-page{width:100%;height:100vh;border:none;background:var(--bg)}
+.pdf-viewer{max-width:1100px;margin:.6em auto;padding:0 .5em}
+.pdf-viewer canvas{display:block;width:100%;height:auto;margin:0 auto .6em;background:#fff;box-shadow:0 1px 4px #0005}
+.pdf-viewer[aria-busy=true]{min-height:50vh}
 #yt-toggle{background:none;border:1px solid var(--border);border-radius:4px;font-size:1em;
            line-height:1;padding:.3em .5em;cursor:pointer;color:var(--muted)}
 #yt-toggle[hidden],#yt-block[hidden]{display:none}
@@ -76,6 +79,7 @@ body{margin:0;font-family:'Public Sans',sans-serif;background:var(--bg);color:va
   #yt-player{width:100%;height:auto;aspect-ratio:16/9}
   #yt-controls{flex-direction:row;flex-wrap:wrap}
   .pdf-page{height:90vh}
+  .pdf-viewer{padding:0;margin:.3em 0}
   #compat{margin:.5em .6em}
 }
 </style>
@@ -124,7 +128,7 @@ body{margin:0;font-family:'Public Sans',sans-serif;background:var(--bg);color:va
 })();
 </script>
 </head>
-<body>
+<body data-pdfjs-worker="../../pdfjs/pdf.worker.min.js">
 <div id="player-bar">
 <div id="player-bar-top">
   <span class='nav-prev nav-disabled' aria-hidden='true'>◀</span>
@@ -146,7 +150,7 @@ body{margin:0;font-family:'Public Sans',sans-serif;background:var(--bg);color:va
   </div>
 </div>
 
-<iframe class='pdf-page' src='sarabande_diatonique.pdf?v=64e53d1'></iframe>
+<div class='pdf-viewer' aria-busy='true' data-src='sarabande_diatonique.pdf?v=2eb3e98'><a href='sarabande_diatonique.pdf?v=2eb3e98'>Ouvrir le PDF</a></div>
 <script>
 // Retour vers la liste d'où l'on vient (index.html ou private.html), pas la page précédente
 (function(){
@@ -156,6 +160,101 @@ body{margin:0;font-family:'Public Sans',sans-serif;background:var(--bg);color:va
     if(l&&dir(l)===dir(location.pathname))
       document.getElementById("back-link").href=l.substring(l.lastIndexOf("/")+1);
   }catch(e){}
+})();
+</script>
+<script src="../../pdfjs/pdf.min.js"></script>
+<script>
+// Affiche chaque <div class="pdf-viewer" data-src="..."> avec PDF.js (canvas, pleine largeur).
+// En cas d'échec (bibliothèque absente, vieux navigateur, PDF illisible), retombe sur un <iframe>.
+(function(){
+  var MAX_PIXELS = 16e6;   // plafond mémoire d'un canvas (limite de Safari iOS)
+  var viewers = Array.prototype.slice.call(document.querySelectorAll(".pdf-viewer"));
+  if(!viewers.length) return;
+
+  // N'accepte qu'une URL http(s) de même origine (jamais javascript:, data:, ...).
+  function safeUrl(u){
+    try{
+      var url = new URL(u, location.href);
+      if((url.protocol === "http:" || url.protocol === "https:") && url.origin === location.origin)
+        return url.href;
+    }catch(e){}
+    return "";
+  }
+
+  function fallback(v){
+    var src = safeUrl(wantedSrc(v));
+    while(v.firstChild) v.removeChild(v.firstChild);
+    if(!src) return;
+    var f = document.createElement("iframe");
+    f.className = "pdf-page";
+    f.src = src;
+    v.appendChild(f);
+  }
+
+  if(!window.pdfjsLib){ viewers.forEach(fallback); return; }
+  pdfjsLib.GlobalWorkerOptions.workerSrc = document.body.getAttribute("data-pdfjs-worker");
+
+  function renderViewer(v){
+    var token = (v._token = (v._token || 0) + 1);
+    var width = v.clientWidth;
+    return (function chain(n){
+      if(n > v._doc.numPages || token !== v._token) return Promise.resolve();
+      return v._doc.getPage(n).then(function(page){
+        var base = page.getViewport({scale: 1});
+        var cssScale = width / base.width;
+        var ratio = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
+        var scale = cssScale * ratio;
+        var vp = page.getViewport({scale: scale});
+        var px = vp.width * vp.height;
+        if(px > MAX_PIXELS){
+          scale *= Math.sqrt(MAX_PIXELS / px);
+          vp = page.getViewport({scale: scale});
+        }
+        var canvas = v._canvases[n - 1];
+        if(!canvas){
+          canvas = document.createElement("canvas");
+          v._canvases[n - 1] = canvas;
+          v.appendChild(canvas);
+        }
+        canvas.width = Math.floor(vp.width);
+        canvas.height = Math.floor(vp.height);
+        return page.render({canvasContext: canvas.getContext("2d"), viewport: vp}).promise;
+      }).then(function(){ return chain(n + 1); });
+    })(1);
+  }
+
+  // Sur écran étroit, on utilise la variante mobile (page étroite) si elle existe.
+  function wantedSrc(v){
+    var mobile = v.getAttribute("data-src-mobile");
+    return (mobile && window.innerWidth <= 600) ? mobile : v.getAttribute("data-src");
+  }
+
+  function load(v){
+    var src = wantedSrc(v);
+    if(v._doc && v._docSrc === src) return renderViewer(v);
+    return pdfjsLib.getDocument(src).promise.then(function(doc){
+      v._doc = doc;
+      v._docSrc = src;
+      v.removeAttribute("aria-busy");
+      return renderViewer(v);
+    });
+  }
+
+  viewers.forEach(function(v){
+    v._canvases = [];
+    load(v).catch(function(){ fallback(v); });
+  });
+
+  // Re-rendu quand la largeur change (rotation du téléphone, redimensionnement).
+  var lastWidth = window.innerWidth, timer;
+  window.addEventListener("resize", function(){
+    if(window.innerWidth === lastWidth) return; // la barre d'adresse mobile ne change que la hauteur
+    lastWidth = window.innerWidth;
+    clearTimeout(timer);
+    timer = setTimeout(function(){
+      viewers.forEach(function(v){ if(v._doc) load(v).catch(function(){}); });
+    }, 250);
+  });
 })();
 </script>
 
