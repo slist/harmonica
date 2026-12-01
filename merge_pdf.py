@@ -4,6 +4,7 @@ import os
 import re
 
 from pypdf import PdfReader, PdfWriter
+from pypdf.annotations import Link
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import cm
@@ -50,8 +51,11 @@ def creer_page_index(
     liste_pdfs: list[str],
     fichier_sortie: str,
     titres: dict[str, str],
-) -> None:
-    """Crée une page PDF élégante contenant la liste des fichiers."""
+) -> list[tuple[int, tuple[float, float, float, float]]]:
+    """Crée une page PDF élégante contenant la liste des fichiers.
+
+    Retourne, pour chaque entrée de `liste_pdfs`, (index de page de l'index, rectangle de
+    la ligne) afin d'y poser les liens cliquables une fois la fusion faite."""
     c = canvas.Canvas(fichier_sortie, pagesize=A4)
     largeur, hauteur = A4
 
@@ -68,17 +72,22 @@ def creer_page_index(
 
     c.setFont("Helvetica", 12)
     y = hauteur - 120
+    page_index = 0
+    zones: list[tuple[int, tuple[float, float, float, float]]] = []
 
     for numero, pdf in enumerate(liste_pdfs, start=1):
         texte = f"{numero:>2}. {titre_de_pdf(pdf, titres)}"
         c.drawString(2 * cm, y, texte)
+        zones.append((page_index, (2 * cm, y - 4, largeur - 2 * cm, y + 12)))
         y -= 16
         if y < 80:
             c.showPage()
+            page_index += 1
             c.setFont("Helvetica", 12)
             y = hauteur - 80
 
     c.save()
+    return zones
 
 
 def fusionner_avec_index(
@@ -93,9 +102,10 @@ def fusionner_avec_index(
     page_offset = 0
 
     index_pdf = os.path.join(base_dir, "temp_index.pdf")
-    creer_page_index(titre_index, liste_pdfs, index_pdf, titres)
+    zones = creer_page_index(titre_index, liste_pdfs, index_pdf, titres)
     writer.append(index_pdf)
     page_offset += len(PdfReader(index_pdf).pages)
+    cibles: dict[str, int] = {}  # PDF -> numéro (0-based) de sa première page dans le PDF fusionné
 
     for pdf in liste_pdfs:
         chemin_pdf = os.path.join(base_dir, pdf)
@@ -109,7 +119,16 @@ def fusionner_avec_index(
         print(f"Ajout de {chemin_pdf} ({num_pages} pages)")
         writer.append(chemin_pdf)
         writer.add_outline_item(titre_de_pdf(pdf, titres), page_offset)
+        cibles[pdf] = page_offset
         page_offset += num_pages
+
+    # Liens cliquables de la page d'index vers le début de chaque partition
+    for pdf, (page_index, rect) in zip(liste_pdfs, zones):
+        if pdf in cibles:
+            writer.add_annotation(
+                page_number=page_index,
+                annotation=Link(rect=rect, target_page_index=cibles[pdf], border=[0, 0, 0]),
+            )
 
     try:
         writer.write(sortie)
