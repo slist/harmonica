@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Isn&#39;t She Lovely — harmonica en D — Diatonique</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -64,18 +65,46 @@ body{margin:0;font-family:'Public Sans',sans-serif;background:var(--bg);color:va
 #compat table{border-collapse:collapse;margin:.5em 0}
 #compat th,#compat td{padding:.25em .7em;border-bottom:1px solid var(--border);text-align:left}
 #compat tr.current{background:var(--control-bg)}
+@media (max-width:600px){
+  #player-bar{position:static;padding:.5em .6em}
+  #player-bar-top{gap:.5em .8em}
+  #player-bar h1{flex:1 1 100%;order:10;font-size:1.05em}
+  .theme-control label{display:none}
+  #player-bar-media audio{flex:1 1 100%;min-width:0;width:100%}
+  #audio-controls{width:100%}
+  #yt-block{flex-wrap:wrap;width:100%}
+  #yt-player{width:100%;height:auto;aspect-ratio:16/9}
+  #yt-controls{flex-direction:row;flex-wrap:wrap}
+  .pdf-page{height:90vh}
+  #compat{margin:.5em .6em}
+}
 </style>
 <script>
 (function(){
   var storageKey='harmonica-theme';
   var theme='dark';
+  var saved=false;
+  var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: light)'):null;
+  // Par défaut : réglage de l'appareil (clair/sombre), sombre si inconnu
+  if(mq&&mq.matches) theme='light';
   try{
     var savedTheme=localStorage.getItem(storageKey);
-    if(savedTheme==='light'||savedTheme==='dark') theme=savedTheme;
+    if(savedTheme==='light'||savedTheme==='dark'){theme=savedTheme;saved=true;}
   }catch(error){
     console.error('Impossible de lire le thème enregistré.',error);
   }
   document.documentElement.dataset.theme=theme;
+
+  // Sans choix explicite, suivre les changements du réglage de l'appareil
+  if(mq&&!saved&&mq.addEventListener){
+    mq.addEventListener('change',function(e){
+      if(saved) return;
+      theme=e.matches?'light':'dark';
+      document.documentElement.dataset.theme=theme;
+      var sel=document.getElementById('theme-select');
+      if(sel) sel.value=theme;
+    });
+  }
 
   document.addEventListener('DOMContentLoaded',function(){
     var selector=document.getElementById('theme-select');
@@ -83,6 +112,7 @@ body{margin:0;font-family:'Public Sans',sans-serif;background:var(--bg);color:va
     selector.value=theme;
     selector.addEventListener('change',function(){
       theme=selector.value==='light'?'light':'dark';
+      saved=true;
       document.documentElement.dataset.theme=theme;
       try{
         localStorage.setItem(storageKey,theme);
@@ -116,7 +146,7 @@ body{margin:0;font-family:'Public Sans',sans-serif;background:var(--bg);color:va
   </div>
 </div>
 
-<iframe class='pdf-page' src='isn-t-she-lovely_diatonique.pdf?v=5ee348b'></iframe>
+<iframe class='pdf-page' src='isn-t-she-lovely_diatonique.pdf?v=3447778'></iframe>
 <script>
 // Retour vers la liste d'où l'on vient (index.html ou private.html), pas la page précédente
 (function(){
