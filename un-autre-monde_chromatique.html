@@ -160,7 +160,7 @@ body{margin:0;font-family:'Public Sans',sans-serif;background:var(--bg);color:va
   </div>
   <div id="player-bar-media">
     <div id="audio-controls">
-  <audio id='audio-player' controls src='un-autre-monde.mp3?v=012482b'>
+  <audio id='audio-player' controls src='un-autre-monde.mp3?v=eeb132c'>
     Votre navigateur ne supporte pas la lecture audio.
   </audio>
   <span id="audio-idle-buttons">
@@ -179,7 +179,7 @@ body{margin:0;font-family:'Public Sans',sans-serif;background:var(--bg);color:va
   </div>
 </div>
 
-<div class='pdf-viewer' aria-busy='true' data-src='un-autre-monde_chromatique.pdf?v=012482b' data-src-mobile='mobile/un-autre-monde_chromatique.pdf?v=012482b'><a href='un-autre-monde_chromatique.pdf?v=012482b'>Ouvrir le PDF</a></div>
+<div class='pdf-viewer' aria-busy='true' data-src='un-autre-monde_chromatique.pdf?v=eeb132c'><a href='un-autre-monde_chromatique.pdf?v=eeb132c'>Ouvrir le PDF</a></div>
 <script>
 // Retour vers la liste d'où l'on vient (index.html ou private.html), pas la page précédente
 (function(){
@@ -211,7 +211,7 @@ body{margin:0;font-family:'Public Sans',sans-serif;background:var(--bg);color:va
   }
 
   function fallback(v){
-    var src = safeUrl(wantedSrc(v));
+    var src = safeUrl(v.getAttribute("data-src"));
     while(v.firstChild) v.removeChild(v.firstChild);
     if(!src) return;
     var f = document.createElement("iframe");
@@ -252,26 +252,13 @@ body{margin:0;font-family:'Public Sans',sans-serif;background:var(--bg);color:va
     })(1);
   }
 
-  // Sur écran étroit, on utilise la variante mobile (page étroite) si elle existe.
-  function wantedSrc(v){
-    var mobile = v.getAttribute("data-src-mobile");
-    return (mobile && window.innerWidth <= 600) ? mobile : v.getAttribute("data-src");
-  }
-
-  function load(v){
-    var src = wantedSrc(v);
-    if(v._doc && v._docSrc === src) return renderViewer(v);
-    return pdfjsLib.getDocument(src).promise.then(function(doc){
-      v._doc = doc;
-      v._docSrc = src;
-      v.removeAttribute("aria-busy");
-      return renderViewer(v);
-    });
-  }
-
   viewers.forEach(function(v){
     v._canvases = [];
-    load(v).catch(function(){ fallback(v); });
+    pdfjsLib.getDocument(v.getAttribute("data-src")).promise.then(function(doc){
+      v._doc = doc;
+      v.removeAttribute("aria-busy");
+      return renderViewer(v);
+    }).catch(function(){ fallback(v); });
   });
 
   // Re-rendu quand la largeur change (rotation du téléphone, redimensionnement).
@@ -281,7 +268,7 @@ body{margin:0;font-family:'Public Sans',sans-serif;background:var(--bg);color:va
     lastWidth = window.innerWidth;
     clearTimeout(timer);
     timer = setTimeout(function(){
-      viewers.forEach(function(v){ if(v._doc) load(v).catch(function(){}); });
+      viewers.forEach(function(v){ if(v._doc) renderViewer(v).catch(function(){}); });
     }, 250);
   });
 })();
