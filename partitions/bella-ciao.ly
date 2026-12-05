@@ -33,7 +33,6 @@ melodie = {
   \time 4/4
   %\tempo "Andantino rubato" 4 = 80
   \tempo 4 = 96
-  %\clef "treble^8"
   %\dynamicUp % forcer toutes les dynamiques au-dessus
   
   r2 r8 
@@ -69,7 +68,8 @@ diatoniqueScore =
   <<
     \new Staff {
       %\set Staff.instrumentName = "Harmonica en C"
-      \diatonicHarmonicaTab \relative do'' {
+      \clef "treble^8"
+      \diatonicHarmonicaTab \relative do''' {
         \melodie
       }
     }
@@ -122,7 +122,7 @@ midiScore =
 \score {
   \new Staff {
     \set Staff.midiInstrument = #"harmonica"
-    \unfoldRepeats \relative do'' {
+    \unfoldRepeats \relative do''' {
       \melodie
     }
   }
@@ -146,6 +146,6 @@ midiScore =
      (ly:parser-include-string "\\midiScore"))
 
 % CI-IGNORE-BELOW : lignes de test manuel local, toujours ignorées par la compilation GitHub Actions
-%\diatoniqueScore
+\diatoniqueScore
 \chromatiqueScore
 \midiScore
