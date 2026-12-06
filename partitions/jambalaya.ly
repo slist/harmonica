@@ -308,8 +308,13 @@ accompagnementMidiScore =
 }
 
 % CI-IGNORE-BELOW : lignes de test manuel local, toujours ignorées par la compilation GitHub Actions
-\diatoniqueScore
-%\chromatiqueScore
-%\partitionScore
-\midiScore
+
 %\accompagnementMidiScore
+
+\markup { \bold "Harmonica diatonique" }
+\diatoniqueScore
+\markup { \bold "Harmonica chromatique" }
+\chromatiqueScore
+\markup { \bold "Partition (sans tablature)" }
+\partitionScore
+\midiScore

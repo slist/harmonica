@@ -2,6 +2,7 @@
 
 \header {
   title = "Man With The Harmonica"
+  instrument = "Harmonica diatonique en Sol (G)"
   category = "Musique de film / jeu vidéo"
   subtitle = "from Once Upon a Time in The West"
   composer = "Ennio Morricone (1928-2020)"
@@ -82,7 +83,7 @@ diatoniqueScore =
 \score {
   <<
     \new Staff { 
-      \diatonicHarmonicaTab \relative do'' {
+      \diatonicGHarmonicaTab \relative do'' {
         \melodie
       }
     }
@@ -224,6 +225,12 @@ Selon le contexte, cela peut vouloir dire :
 }
 
 % CI-IGNORE-BELOW : lignes de test manuel local, toujours ignorées par la compilation GitHub Actions
-%\diatoniqueScore
-%\chromatiqueScore
-%\midiScore
+
+
+\markup { \bold "Harmonica diatonique" }
+\diatoniqueScore
+\markup { \bold "Harmonica chromatique" }
+\chromatiqueScore
+\markup { \bold "Partition (sans tablature)" }
+\partitionScore
+\midiScore

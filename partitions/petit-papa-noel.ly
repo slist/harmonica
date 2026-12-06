@@ -2,6 +2,7 @@
 
 \header {
   title = "Petit Papa Noël"
+  instrument = "Harmonica diatonique en Sol (G)"
   category = "Noël / chant religieux"
   composer = "Henri Martinet (1906-1983) & Raymond Vincy (1912-1973)"
   lyricsLang = #'(fr)
@@ -111,7 +112,7 @@ diatoniqueScore =
 \score {
   <<
     \new Staff { 
-      \diatonicHarmonicaTab \relative do'' {
+      \diatonicGHarmonicaTab \relative do'' {
         \melodie
       }
     }
@@ -143,7 +144,7 @@ partitionScore =
 \score {
   <<
     \new Staff {
-      \relative do' {
+      \relative do'' {
         \melodie
       }
     }
@@ -201,6 +202,12 @@ midiScore =
 }
 
 % CI-IGNORE-BELOW : lignes de test manuel local, toujours ignorées par la compilation GitHub Actions
-%\diatoniqueScore
-%\chromatiqueScore
-%\midiScore
+
+
+\markup { \bold "Harmonica diatonique" }
+\diatoniqueScore
+\markup { \bold "Harmonica chromatique" }
+\chromatiqueScore
+\markup { \bold "Partition (sans tablature)" }
+\partitionScore
+\midiScore

@@ -8,6 +8,7 @@
 
 \header {
   title = "Help!"
+  instrument = "Harmonica diatonique en La (A)"
   category = "Pop / rock"
   composer = "John Lennon (1940 – 1980) - Paul McCartney (1942 - )"
   lyricsLang = #'(en)
@@ -59,7 +60,7 @@ melodie = {
   %\tempo "Andantino"    4 = 80
   %\tempo "Andantino rubato" 4 = 80
   %\tempo "Allegro" 4 = 95
-  \tempo "Energetic rock" 4 = 95
+  \tempo "Energetic rock" 4 = 120
 
   % MODÉRÉ
   %\tempo "Moderato"     4 = 100
@@ -124,7 +125,9 @@ diatoniqueScore =
 \score {
   <<
     \new Staff { 
-      \diatonicHarmonicaTab \relative do'' {
+      \diatonicAHarmonicaTab \relative do''' {
+          \clef "treble^8" % "treble_8"
+
         \melodie
       }
     }
@@ -180,7 +183,7 @@ midiScore =
     }
   }
   \midi {
-    \tempo 4 = 95
+    \tempo 4 = 120
   }
 }
 
@@ -195,6 +198,11 @@ midiScore =
      (ly:parser-include-string "\\midiScore"))
 
 % CI-IGNORE-BELOW : lignes de test manuel local, toujours ignorées par la compilation GitHub Actions
-%\diatoniqueScore
-%\chromatiqueScore
-%\midiScore
+
+\markup { \bold "Harmonica diatonique" }
+\diatoniqueScore
+\markup { \bold "Harmonica chromatique" }
+\chromatiqueScore
+\markup { \bold "Partition (sans tablature)" }
+\partitionScore
+\midiScore

@@ -2,6 +2,7 @@
 
 \header {
   title = "Sur le pont d'Avignon"
+  instrument = "Harmonica diatonique en Fa (F)"
   category = "Comptine"
   %instrument = "Harmonica en C"
   composer = "Traditionnel"
@@ -64,7 +65,7 @@ diatoniqueScore =
 \score {
   <<
     \new Staff { 
-      \diatonicHarmonicaTab \relative c' {
+      \diatonicFHarmonicaTab \relative c' {
         \melodie
       }
     }
@@ -132,3 +133,11 @@ midiScore =
      (ly:parser-include-string "\\midiScore"))
 
 % CI-IGNORE-BELOW : lignes de test manuel local, toujours ignorées par la compilation GitHub Actions
+
+\markup { \bold "Harmonica diatonique" }
+\diatoniqueScore
+\markup { \bold "Harmonica chromatique" }
+\chromatiqueScore
+\markup { \bold "Partition (sans tablature)" }
+\partitionScore
+\midiScore

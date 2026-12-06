@@ -8,6 +8,7 @@
 
 \header {
   title = "Bésame Mucho"
+  instrument = "Harmonica diatonique en Fa (F)"
   category = "Chanson internationale"
   composer = "Consuelo Velázquez (1916–2005)"
   lyricsLang = #'(es)
@@ -76,7 +77,7 @@ melodie = {
   \time 4/4
   
   %\clef "treble^8"
-  \clef "treble_8"
+  \clef "treble^8"
   %\dynamicUp % forcer toutes les dynamiques au-dessus
   
   %\partial 4 % anacrouse
@@ -146,7 +147,7 @@ diatoniqueScore =
 \score {
   <<
     \new Staff { 
-      \diatonicHarmonicaTab \relative do' {
+      \diatonicFHarmonicaTab \relative do''' {
         \melodie
       }
     }
@@ -165,7 +166,7 @@ chromatiqueScore =
       \accords
     }
     \new Staff { 
-      \chromaticHarmonicaTab \relative do' {
+      \chromaticHarmonicaTab \relative do'' {
         \melodie
       }
     }
@@ -181,7 +182,7 @@ partitionScore =
 \score {
   <<
     \new Staff {
-      \relative do' {
+      \relative do'' {
         \melodie
       }
     }
@@ -197,7 +198,7 @@ midiScore =
 \score {
   \new Staff {
     \set Staff.midiInstrument = #"harmonica"
-    \unfoldRepeats \relative do' {
+    \unfoldRepeats \relative do''' {
       \melodie
     }
   }
@@ -242,6 +243,10 @@ midiScore =
 } 
 
 % CI-IGNORE-BELOW : lignes de test manuel local, toujours ignorées par la compilation GitHub Actions
-%\diatoniqueScore
-%\chromatiqueScore
-%\midiScore
+\markup { \bold "Harmonica diatonique" }
+\diatoniqueScore
+\markup { \bold "Harmonica chromatique" }
+\chromatiqueScore
+\markup { \bold "Partition (sans tablature)" }
+\partitionScore
+\midiScore

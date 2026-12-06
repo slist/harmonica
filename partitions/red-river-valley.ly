@@ -8,6 +8,7 @@
 
 \header {
   title = "Red River Valley"
+  instrument = "Harmonica diatonique en Fa (F)"
   category = "Country / western"
   subtitle = "Traditional American Folk Song"
   composer = "Traditional (author unknown)"
@@ -74,7 +75,7 @@ diatoniqueScore =
   <<
     \new Staff { 
       %\diatonicDHarmonicaTab \relative do'' {
-      \diatonicHarmonicaTab \relative do'' {
+      \diatonicFHarmonicaTab \relative do'' {
         \melodie
       }
     }
@@ -145,6 +146,12 @@ midiScore =
      (ly:parser-include-string "\\midiScore"))
 
 % CI-IGNORE-BELOW : lignes de test manuel local, toujours ignorées par la compilation GitHub Actions
-%\diatoniqueScore
-%\chromatiqueScore
-%\midiScore
+
+
+\markup { \bold "Harmonica diatonique" }
+\diatoniqueScore
+\markup { \bold "Harmonica chromatique" }
+\chromatiqueScore
+\markup { \bold "Partition (sans tablature)" }
+\partitionScore
+\midiScore

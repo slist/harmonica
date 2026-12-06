@@ -1,6 +1,7 @@
 \version "2.24.3"
 \header {
   title = "Concerto No. 4 en Fa mineur, op.8, RV 297 - Les 4 saisons"
+  instrument = "Harmonica diatonique en Sol (G)"
   category = "Musique classique"
   subtitle = "L'hiver (L'inverno - Winter)"
   subsubtitle = "2e mouvement"
@@ -122,7 +123,7 @@ diatoniqueScore =
 \score {
   <<
     \new Staff { 
-      \diatonicHarmonicaTab \relative do' {
+      \diatonicGHarmonicaTab \relative do'' {
         \melodie
       }
     }
@@ -190,3 +191,11 @@ midiScore =
      (ly:parser-include-string "\\midiScore"))
 
 % CI-IGNORE-BELOW : lignes de test manuel local, toujours ignorées par la compilation GitHub Actions
+
+\markup { \bold "Harmonica diatonique" }
+\diatoniqueScore
+\markup { \bold "Harmonica chromatique" }
+\chromatiqueScore
+\markup { \bold "Partition (sans tablature)" }
+\partitionScore
+\midiScore

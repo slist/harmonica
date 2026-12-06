@@ -3,7 +3,7 @@
 \header {
   title = "Head, shoulders, Knees and toes"
   category = "Comptine"
-  instrument = "Harmonica en C"
+  instrument = "Harmonica diatonique en Sib (Bb)"
   composer = "Gilbert DeBenedetti (1946-)"
   lyricsLang = #'(en)
   copyrightStatus = "copyrighted"
@@ -118,7 +118,7 @@ diatoniqueScore =
 \score {
   <<
     \new Staff { 
-      \diatonicHarmonicaTab \relative c'' {
+      \diatonicBbHarmonicaTab \relative c''' {
         \melodie
       }
     }
@@ -202,3 +202,11 @@ midiScore =
      (ly:parser-include-string "\\midiScore"))
 
 % CI-IGNORE-BELOW : lignes de test manuel local, toujours ignorées par la compilation GitHub Actions
+
+\markup { \bold "Harmonica diatonique" }
+\diatoniqueScore
+\markup { \bold "Harmonica chromatique" }
+\chromatiqueScore
+\markup { \bold "Partition (sans tablature)" }
+\partitionScore
+\midiScore

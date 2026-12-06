@@ -2,6 +2,7 @@
 
 \header {
   title = "I'm on my way"
+  instrument = "Harmonica diatonique en Fa (F)"
   category = "Folk / traditionnel"
   composer = "Traditional"
   lyricsLang = #'(en)
@@ -21,14 +22,14 @@
 #(define compile-midi (ly:get-option 'compile-midi))
 #(define compile-partition (ly:get-option 'compile-partition))
 
-\layout {
-  \context {
-    \Lyrics
-    \override LyricText.font-size = #-1
-    \override LyricHyphen.minimum-distance = #0.5
-    \override LyricSpace.minimum-distance = #0.6
-  }
-}
+%\layout {
+%  \context {
+%    \Lyrics
+%    \override LyricText.font-size = #-1
+%    \override LyricHyphen.minimum-distance = #0.5
+%    \override LyricSpace.minimum-distance = #0.6
+%  }
+%}
 
 \paper {
   markup-system-spacing.basic-distance = #20 % Espace entre titre et première portée
@@ -63,7 +64,7 @@ diatoniqueScore =
 \score {
   <<
     \new Staff { 
-      \diatonicHarmonicaTab \relative do''' {
+      \diatonicFHarmonicaTab \relative do''' {
         \melodie
       }
     }
@@ -98,7 +99,7 @@ partitionScore =
 \score {
   <<
     \new Staff {
-      \relative do'' {
+      \relative do''' {
         \melodie
       }
     }
@@ -134,6 +135,12 @@ midiScore =
      (ly:parser-include-string "\\midiScore"))
 
 % CI-IGNORE-BELOW : lignes de test manuel local, toujours ignorées par la compilation GitHub Actions
-%diatoniqueScore
-%\chromatiqueScore
-%\midiScore
+
+
+\markup { \bold "Harmonica diatonique" }
+\diatoniqueScore
+\markup { \bold "Harmonica chromatique" }
+\chromatiqueScore
+\markup { \bold "Partition (sans tablature)" }
+\partitionScore
+\midiScore

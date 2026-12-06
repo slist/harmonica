@@ -2,6 +2,7 @@
 
 \header {
   title = "Shenandoah"
+  instrument = "Harmonica diatonique en Ré (D)"
   category = "Country / western"
   composer = "Traditional"
   lyricsLang = #'(en)
@@ -89,7 +90,7 @@ diatoniqueScore =
 \score {
   <<
     \new Staff { 
-      \diatonicHarmonicaTab \relative do'' {
+      \diatonicDHarmonicaTab \relative do'' {
         \melodie
       }
     }
@@ -160,6 +161,12 @@ midiScore =
      (ly:parser-include-string "\\midiScore"))
 
 % CI-IGNORE-BELOW : lignes de test manuel local, toujours ignorées par la compilation GitHub Actions
-%diatoniqueScore
-%\chromatiqueScore
-%\midiScore
+
+
+\markup { \bold "Harmonica diatonique" }
+\diatoniqueScore
+\markup { \bold "Harmonica chromatique" }
+\chromatiqueScore
+\markup { \bold "Partition (sans tablature)" }
+\partitionScore
+\midiScore

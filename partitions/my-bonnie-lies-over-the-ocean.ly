@@ -2,6 +2,7 @@
 
 \header {
   title = "My Bonnie lies over the ocean"
+  instrument = "Harmonica diatonique en Mi (E)"
   category = "Folk / traditionnel"
   composer = "Auteur original inconnu"
   lyricsLang = #'(en)
@@ -70,7 +71,7 @@ diatoniqueScore =
 \score {
   <<
     \new Staff { 
-      \diatonicHarmonicaTab \relative do'' {
+      \diatonicEHarmonicaTab \relative do'' {
         \melodie
       }
     }
@@ -141,6 +142,12 @@ midiScore =
      (ly:parser-include-string "\\midiScore"))
 
 % CI-IGNORE-BELOW : lignes de test manuel local, toujours ignorées par la compilation GitHub Actions
-%diatoniqueScore
-%\chromatiqueScore
-%\midiScore
+
+
+\markup { \bold "Harmonica diatonique" }
+\diatoniqueScore
+\markup { \bold "Harmonica chromatique" }
+\chromatiqueScore
+\markup { \bold "Partition (sans tablature)" }
+\partitionScore
+\midiScore

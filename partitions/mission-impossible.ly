@@ -2,6 +2,7 @@
 
 \header {
   title = "Mission Impossible"
+  instrument = "Harmonica diatonique en Fa (F)"
   category = "Musique de film / jeu vidéo"
   composer = "Gustav Anderson (1920-1989) ou Lalo Schifrin (1932-)"
   copyrightStatus = "copyrighted"
@@ -131,7 +132,7 @@ diatoniqueScore =
 \score {
   <<
     \new Staff { 
-      \diatonicHarmonicaTab \relative do'' {
+      \diatonicFHarmonicaTab \relative do'' {
         \melodie
       }
     }
@@ -280,6 +281,12 @@ midiScore =
 }
 
 % CI-IGNORE-BELOW : lignes de test manuel local, toujours ignorées par la compilation GitHub Actions
-%\diatoniqueScore
+
+
+\markup { \bold "Harmonica diatonique" }
+\diatoniqueScore
+\markup { \bold "Harmonica chromatique" }
 \chromatiqueScore
-%\midiScore
+\markup { \bold "Partition (sans tablature)" }
+\partitionScore
+\midiScore

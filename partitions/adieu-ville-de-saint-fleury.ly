@@ -218,5 +218,5 @@ accompagnementMidiScore =
 \chromatiqueScore
 \markup { \bold "Partition (sans tablature)" }
 \partitionScore
-\midiScore
 %\accompagnementMidiScore
+\midiScore

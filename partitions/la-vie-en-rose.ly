@@ -2,6 +2,7 @@
 
 \header {
   title = "La vie en rose"
+  instrument = "Harmonica diatonique en Fa (F)"
   category = "Chanson française"
   composer = "Louis Guillaume Guglielmi (1916-1991)"
   poet = "Édith Piaf (1915-1963)"
@@ -83,7 +84,7 @@ diatoniqueScore =
 \score {
   <<
     \new Staff { 
-      \diatonicHarmonicaTab \relative do' {
+      \diatonicFHarmonicaTab \relative do' {
         \melodie
       }
     }
@@ -118,7 +119,7 @@ partitionScore =
 \score {
   <<
     \new Staff {
-      \relative do'' {
+      \relative do' {
         \melodie
       }
     }
@@ -154,6 +155,12 @@ midiScore =
      (ly:parser-include-string "\\midiScore"))
 
 % CI-IGNORE-BELOW : lignes de test manuel local, toujours ignorées par la compilation GitHub Actions
+
+
+\markup { \bold "Harmonica diatonique" }
 \diatoniqueScore
+\markup { \bold "Harmonica chromatique" }
 \chromatiqueScore
+\markup { \bold "Partition (sans tablature)" }
+\partitionScore
 \midiScore

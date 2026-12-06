@@ -3,7 +3,7 @@
 \header {
   title = "Aura Lee"
   category = "Folk / traditionnel"
-  instrument = "Harmonica en C"
+  instrument = "Harmonica diatonique en Sol (G)"
   composer = "George R. Poulton (1828-1867)"
   lyricsLang = #'(en)
   copyrightStatus = "public-domain"
@@ -26,6 +26,7 @@ melodie = {
   \key g \major % Tonalité de Sol majeur (fa♯)
   \time 4/4
   %\tempo "Andante"
+  \clef "treble^8"
   
   d4 g fis g |
   a e a2 |
@@ -65,7 +66,7 @@ diatoniqueScore =
 \score {
   <<
     \new Staff { 
-      \diatonicHarmonicaTab \relative c'' {
+      \diatonicGHarmonicaTab \relative c''' {
         \melodie
       }
     }
@@ -99,7 +100,7 @@ partitionScore =
 \score {
   <<
     \new Staff {
-      \relative c'' {
+      \relative c''' {
         \melodie
       }
     }
@@ -149,3 +150,10 @@ midiScore =
      (ly:parser-include-string "\\midiScore"))
 
 % CI-IGNORE-BELOW : lignes de test manuel local, toujours ignorées par la compilation GitHub Actions
+\markup { \bold "Harmonica diatonique" }
+\diatoniqueScore
+\markup { \bold "Harmonica chromatique" }
+\chromatiqueScore
+\markup { \bold "Partition (sans tablature)" }
+\partitionScore
+\midiScore

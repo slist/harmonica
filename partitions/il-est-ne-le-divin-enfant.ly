@@ -2,6 +2,7 @@
 
 \header {
   title = "Il est né le divin enfant"
+  instrument = "Harmonica diatonique en Fa (F)"
   category = "Noël / chant religieux"
   %poet = "Placide Cappeau (1808–1877)"
   composer = "Traditionnel"
@@ -115,7 +116,7 @@ diatoniqueScore =
     \new Staff { 
       %\set Staff.instrumentName = "Harmonica diatonique (Do)"
       %\clef treble
-      \diatonicHarmonicaTab \relative c'' {
+      \diatonicFHarmonicaTab \relative c'' {
         \melodie
       }
     }
@@ -201,5 +202,12 @@ midiScore =
      (ly:parser-include-string "\\midiScore"))
 
 % CI-IGNORE-BELOW : lignes de test manuel local, toujours ignorées par la compilation GitHub Actions
-%\chromatiqueScore
-%\midiScore
+
+
+\markup { \bold "Harmonica diatonique" }
+\diatoniqueScore
+\markup { \bold "Harmonica chromatique" }
+\chromatiqueScore
+\markup { \bold "Partition (sans tablature)" }
+\partitionScore
+\midiScore

@@ -2,6 +2,7 @@
 
 \header {
   title = "Deck the halls"
+  instrument = "Harmonica diatonique en Ré (D)"
   category = "Noël / chant religieux"
   composer = "Traditional (Welsh melody)"
   lyricsLang = #'(en)
@@ -30,13 +31,14 @@
 melodie = {
   \key d \major % Tonalité de Ré majeur (fa♯, do♯)
   \time 4/4
+  \clef "treble^8"
 
   a4. g8 fis4 e | d e fis d | e8 fis g e  fis4. e8 | d4 cis d2 |
-  \break
+  %\break
   a'4. g8 fis4 e | d e fis d | e8 fis g e  fis4. e8 | d4 cis d2 |
-  \break
+  %\break
   e4. fis8 g4 e | fis4. g8 a4 fis4 | fis8 g a4 b8 cis d4 | cis4 b a2 |
-  \break
+  %\break
   a4. g8 fis4 e | d e fis d | b'8 b b b a4. g8 | fis4 e d2 |
   
   \bar "|."
@@ -58,7 +60,7 @@ diatoniqueScore =
 \score {
   <<
     \new Staff { 
-      \diatonicHarmonicaTab \relative c'' {
+      \diatonicDHarmonicaTab \relative c''' {
         \melodie
       }
     }
@@ -75,7 +77,7 @@ chromatiqueScore =
 \score {
   <<
     \new Staff { 
-      \chromaticHarmonicaTab \relative c'' {
+      \chromaticHarmonicaTab \relative c''' {
         \melodie
       }
     }
@@ -92,7 +94,7 @@ partitionScore =
 \score {
   <<
     \new Staff {
-      \relative c'' {
+      \relative c''' {
         \melodie
       }
     }
@@ -142,3 +144,11 @@ midiScore =
      (ly:parser-include-string "\\midiScore"))
 
 % CI-IGNORE-BELOW : lignes de test manuel local, toujours ignorées par la compilation GitHub Actions
+
+\markup { \bold "Harmonica diatonique" }
+\diatoniqueScore
+\markup { \bold "Harmonica chromatique" }
+\chromatiqueScore
+\markup { \bold "Partition (sans tablature)" }
+\partitionScore
+\midiScore

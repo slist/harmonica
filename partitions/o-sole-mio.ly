@@ -8,6 +8,7 @@
 
 \header {
   title = "O sole mio!"
+  instrument = "Harmonica diatonique en Sol (G)"
   category = "Chanson traditionnelle italienne"
   composer = "E. di Capua (1865-1917)"
   poet = "G. Capurro (1879–1920)"
@@ -72,7 +73,7 @@ diatoniqueScore =
 \score {
   <<
     \new Staff { 
-      \diatonicHarmonicaTab \relative do'' {
+      \diatonicGHarmonicaTab \relative do'' {
         \melodie
       }
     }
@@ -143,6 +144,12 @@ midiScore =
      (ly:parser-include-string "\\midiScore"))
 
 % CI-IGNORE-BELOW : lignes de test manuel local, toujours ignorées par la compilation GitHub Actions
-%\diatoniqueScore
-%\chromatiqueScore
-%\midiScore
+
+
+\markup { \bold "Harmonica diatonique" }
+\diatoniqueScore
+\markup { \bold "Harmonica chromatique" }
+\chromatiqueScore
+\markup { \bold "Partition (sans tablature)" }
+\partitionScore
+\midiScore

@@ -2,6 +2,7 @@
 
 \header {
   title = "Cadet Roussel"
+  instrument = "Harmonica diatonique en Sol (G)"
   category = "Comptine"
   composer = "Traditionnel"
   lyricsLang = #'(fr)
@@ -23,11 +24,11 @@
 
 melodie = {
   %\time 6/8
-  %\clef "treble^8"
+  \clef "treble^8"
   \key sol \major % Tonalité de Sol majeur (fa♯)
   %\partial 4 % anacrouse
     
-  re,8 mi fad sol4 sol8 sol4 si8 sol4 la8 la si la4 sol8 fad4 mi8 re4
+  re8 mi fad sol4 sol8 sol4 si8 sol4 la8 la si la4 sol8 fad4 mi8 re4
   \break
   re8 mi fad sol4 sol8 sol4 si8 sol4 la8 la si la4 sol8 fad4 mi8 re4
   \break
@@ -54,7 +55,7 @@ diatoniqueScore =
 \score {
   <<
     \new Staff { 
-      \diatonicHarmonicaTab \relative do'' {
+      \diatonicGHarmonicaTab \relative do''' {
         \melodie
       }
     }
@@ -130,6 +131,12 @@ midiScore =
 
 % CI-IGNORE-BELOW : lignes de test manuel local, toujours ignorées par la compilation GitHub Actions
 
-%diatoniqueScore
+
+
+\markup { \bold "Harmonica diatonique" }
+\diatoniqueScore
+\markup { \bold "Harmonica chromatique" }
 \chromatiqueScore
+\markup { \bold "Partition (sans tablature)" }
+\partitionScore
 \midiScore

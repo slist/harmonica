@@ -110,7 +110,7 @@ partitionScore =
 \score {
   <<
     \new Staff {
-      \relative do'' {
+      \relative do''' {
         \melodie
       }
     }
@@ -176,8 +176,13 @@ midiScore =
 #(if compile-midi
      (ly:parser-include-string "\\midiScore"))
 
-
 % CI-IGNORE-BELOW : lignes de test manuel local, toujours ignorées par la compilation GitHub Actions
+
+
+\markup { \bold "Harmonica diatonique" }
 \diatoniqueScore
-%\chromatiqueScore
+\markup { \bold "Harmonica chromatique" }
+\chromatiqueScore
+\markup { \bold "Partition (sans tablature)" }
+\partitionScore
 \midiScore

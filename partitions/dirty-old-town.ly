@@ -2,6 +2,7 @@
 
 \header {
   title = "Dirty old town"
+  instrument = "Harmonicas diatoniques en Ré (D) et Sol (G)"
   category = "Musique irlandaise"
   composer = "Ewan MacColl (1915-1989)"
   lyricsLang = #'(en)
@@ -12,6 +13,7 @@
 }
 
 % From: https://musescore.com/user/28111512/scores/6520909
+% TODO : Add chords, and fix lyrics with: https://tabs.ultimate-guitar.com/tab/the-pogues/dirty-old-town-chords-814642
 
 \include "../include/harmonica.ly"
 \include "../include/style.ly"
@@ -47,7 +49,8 @@ melodieG = {
   \key sol \major % Sol majeur (un dièse : fa♯)
   
   r4 ^\markup \box { \italic "Harmonica diatonique en G" }
-  
+  \clef "treble^8"
+
   re'4 sol8 la4 si8~ \bar "||"
   \break
   si1 | r4 sol4 si8 sol4 re8~ | re1 | r2 si'4 re
@@ -189,7 +192,7 @@ midiScore =
 
 % Inclusion conditionnelle des scores
 #(if compile-diatonique
-       (ly:parser-include-string "\\diatoniqueScore"))
+     (ly:parser-include-string "\\diatoniqueScore"))
 #(if compile-chromatique
      (ly:parser-include-string "\\chromatiqueScore"))
 #(if compile-partition
@@ -198,8 +201,11 @@ midiScore =
      (ly:parser-include-string "\\midiScore"))
 
 % CI-IGNORE-BELOW : lignes de test manuel local, toujours ignorées par la compilation GitHub Actions
-%\diatoniqueScore
-%\diatoniqueDScore
-%\diatoniqueGScore
-%\chromatiqueScore
-%\midiScore
+
+\markup { \bold "Harmonica diatonique" }
+\diatoniqueScore
+\markup { \bold "Harmonica chromatique" }
+\chromatiqueScore
+\markup { \bold "Partition (sans tablature)" }
+\partitionScore
+\midiScore

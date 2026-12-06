@@ -22,6 +22,7 @@ from complexity import (
     ENGLISH_NOTES,
     FRENCH_NOTES,
     RICHTER_LAYOUT,
+    SUZUKI_FIVE_LAYOUT,
     WEIGHT_BEND,
     WEIGHT_OVERBLOW,
     WEIGHT_OVERDRAW,
@@ -129,7 +130,7 @@ def analyze_compatibility(content: str) -> dict | None:
     """
     parsed = parse_melody(content)
     pitches = [p for p, _ in parsed['notes']]
-    if not pitches or parsed['layout'] is not RICHTER_LAYOUT:
+    if not pitches or parsed['layout'] is SUZUKI_FIVE_LAYOUT:
         return None
     tonic = detect_tonic(content)
     file_root = parsed['root']

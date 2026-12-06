@@ -2,6 +2,7 @@
 
 \header {
   title = "Little brown jug"
+  instrument = "Harmonica diatonique en La (A)"
   category = "Jazz / blues"
   composer = "Glenn Miller Orchestra (1940)"
   copyrightStatus = "public-domain"
@@ -75,7 +76,7 @@ diatoniqueScore =
 \score {
   <<
     \new Staff { 
-      \diatonicHarmonicaTab \relative do'' {
+      \diatonicAHarmonicaTab \relative do'' {
         \melodie
       }
     }
@@ -146,6 +147,12 @@ midiScore =
      (ly:parser-include-string "\\midiScore"))
 
 % CI-IGNORE-BELOW : lignes de test manuel local, toujours ignorées par la compilation GitHub Actions
-%\diatoniqueScore
-%\chromatiqueScore
-%\midiScore
+
+
+\markup { \bold "Harmonica diatonique" }
+\diatoniqueScore
+\markup { \bold "Harmonica chromatique" }
+\chromatiqueScore
+\markup { \bold "Partition (sans tablature)" }
+\partitionScore
+\midiScore
