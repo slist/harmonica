@@ -44,48 +44,6 @@ melodie = {
   Gran -- de ste -- ppe blan -- che de chez nous, ou-ou-ou.
 }
 
-%{
-
-Source: https://fr.scoutwiki.org/Plaine,_ma_plaine
-
-2e couplet
-
-Plaine, ma plaine,
-Dans l'immensité de neige,
-Entends-tu le pas des chevaux, ô-ô-ô,
-Entends-tu le bruit de ces galops, ô-ô-ô.
-
-3e couplet
-
-Plaine, ma plaine,
-Entends-tu ces voix lointaines
-Les cavaliers qui vers les champs reviennent
-Sous le ciel chevauchant en chantant
-
-4e couplet
-
-Vent de ma plaine,
-Va-t-en dire aux autres plaines,
-Que le soleil et les étés reviennent
-Pour tous ceux qui savent espérer
-
-5e couplet
-
-Plaine, ma plaine,
-Sous l'épais manteau de neige
-La terre enferme dans sa main la graine
-Qui fait la récolte de demain
-
-6e couplet
-
-Plaine, ma plaine,
-Vent de la plaine
-Tu peux gémir avec les loups
-L'espoir est à nous plus fort que tout !
-}
-%}
-
-
 % ============================
 % SCORE DIATONIQUE
 % ============================
@@ -94,7 +52,7 @@ diatoniqueScore =
 \score {
   <<
     \new Staff { 
-      \diatonicHarmonicaTab \relative c'' {
+      \diatonicHarmonicaTab \relative c''' {
         \melodie
       }
     }

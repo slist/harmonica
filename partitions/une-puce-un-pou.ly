@@ -23,10 +23,6 @@
 
 melodie = {
   \time 4/4
-  %\clef "treble^8"
-  %\key sol \major % Tonalité de Sol majeur (fa♯)
-  
-  %\partial 8 % anacrouse
     
   sol4 re si' sol | la8 la re, re si' si sol4 sol re si' sol |
   \break
@@ -38,10 +34,10 @@ melodie = {
   \bar "|."
 }
 \addlyrics {
-Une puce, un pou, as -- sis sur un ta -- bou -- ret, Jou -- aient aux cartes,
-La pu -- ce per -- dait, La puce en co -- lè -- re, At -- tra -- pa le pou, pou, pou,
-Le je -- ta par ter -- re, Lui tor -- dit le cou. Ma -- da -- me la pu -- ce,
-Qu'a -- vez -- vous fait là, là, là? J'ai com -- mis un cri -- me, Un as -- sas -- si -- nat.
+  Une puce, un pou, as -- sis sur un ta -- bou -- ret, Jou -- aient aux cartes,
+  La pu -- ce per -- dait, La puce en co -- lè -- re, At -- tra -- pa le pou, pou, pou,
+  Le je -- ta par ter -- re, Lui tor -- dit le cou. Ma -- da -- me la pu -- ce,
+  Qu'a -- vez -- vous fait là, là, là? J'ai com -- mis un cri -- me, Un as -- sas -- si -- nat.
 }
 
 accords = \chordmode {
@@ -55,7 +51,7 @@ diatoniqueScore =
 \score {
   <<
     \new Staff { 
-      \diatonicHarmonicaTab \relative do'' {
+      \diatonicHarmonicaTab \relative do''' {
         \melodie
       }
     }

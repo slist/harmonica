@@ -51,7 +51,7 @@ diatoniqueScore =
 \score {
   <<
     \new Staff { 
-      \diatonicFHarmonicaTab \relative c' {
+      \diatonicFHarmonicaTab \relative c''' {
         \melodie
       }
     }

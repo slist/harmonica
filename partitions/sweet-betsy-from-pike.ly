@@ -48,13 +48,13 @@ melodie = {
   
   \partial 4 % anacrouse
   re8 re | re4 fad la | la sol mi | mi re dod | re2 re4 |
-  \break
+  %\break
   re fad la | re re re | dod la la | la2 la4 |
-  \break
+  %\break
   re re re | dod la fad | sol la si | la r4 mi |
-  \break
+  %\break
   fad fad fad | la sol fad8 mi | mi4 re dod | re r4 re8 mi |
-  \break
+  %\break
   fad4 fad4. fad8 | la4 sol fad | mi re4. dod8 | re2
   \bar "|."
 }

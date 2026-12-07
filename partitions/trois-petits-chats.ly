@@ -27,14 +27,14 @@ melodie = {
   \key f \major  % Définit l'armure avec si♭
   
   r4 d8 e | f4 e8 f | d4 f8 g | a4 a | a
-  \break
+  %\break
   a8 bes | a g g a | g f f g | f4 e | d r4 |
-  \break
+  %\break
 
   r4 d8 e | f4 e8 f | d4 f8 g | a4 a | a
-  \break
+  %\break
   a8 bes | a g g a | g f f g | f4 e | d r4 |
-  \break
+  %\break
 
   \bar ":|."
 }
@@ -53,7 +53,7 @@ diatoniqueScore =
 \score {
   <<
     \new Staff { 
-      \diatonicFHarmonicaTab \relative c' {
+      \diatonicFHarmonicaTab \relative c''' {
         \melodie
       }
     }

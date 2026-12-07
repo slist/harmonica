@@ -23,30 +23,20 @@
 \language "français"
 
 melodie = {
-  %\key re \major % Tonalité de Ré majeur (fa♯, do♯)
-  %\key fa \major % Tonalité de Fa majeur (sib♯)
-  %\key sol \major % Tonalité de Sol majeur (fa♯)
   \time 4/4
-  %\tempo "Andantino rubato" 4 = 80
   \tempo 4 = 130
-  %\clef "treble^8"
   \dynamicUp % forcer toutes les dynamiques au-dessus
   
-  %r2 r4
-  %\partial 4 % anacrouse
-  
-  %\mark \markup \box "Intro"
   r2 r8 sold8\mf si16 si8. | si4 r4. fad'8 red16 ( dod si8) | red fad~ fad2 r4 | fad2. red16 ( dod si8 ) |
-  \break
+  %\break
   sold8 si4. r8 sold8 si16 si8. |
-  %\mark \markup \box "Chorus"
   si4 r4. fad'8 red16 ( dod si8) | red fad~ fad2 r4 | fad2. red16 ( dod si8 ) |
-  \break
+  %\break
   sold8 si4. r8 sold8 si16 si8. | si4 r4. fad'8 red16 ( dod si8) | red fad~ fad2 r4 | fad2. red16 ( dod si8 ) |
-  \break
+  %\break
   sold8 si4. r8 fad'8 r16 red8. | %\mark \markup \box "Interlude" 
   si4 r4. fad'8 red16 ( dod si8) | red fad~ fad2 r4 | fad2. red16 ( dod si8 ) |
-  \break
+  %\break
 
   sold8 si4. % To confirm
   
@@ -74,7 +64,7 @@ diatoniqueScore =
   <<
     \new Staff {
       %\set Staff.instrumentName = "Harmonica en E"
-      \diatonicEHarmonicaTab \relative do'' {
+      \diatonicEHarmonicaTab \relative do''' {
         \melodie
       }
     }

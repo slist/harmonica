@@ -76,7 +76,7 @@ diatoniqueScore =
       \accords
     }
     \new Staff { 
-      \diatonicAbHarmonicaTab \relative do''' {
+      \diatonicAbHarmonicaTab \relative do'''' {
         \melodie
       }
     }

@@ -21,7 +21,8 @@
 
 melodie = {
   \time 3/4
-  
+  \clef "treble^8"
+
   %r2 --> la première mesure est incomplète (on appelle ça une anacrouse ou “pickup measure”).
   %   --> on peut afficher un silence (r2):q ou rien et signifier la fin de l'anacrouse avec la
   %   --> double barre verticale.

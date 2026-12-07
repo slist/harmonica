@@ -56,21 +56,6 @@ melodie = {
   
   }
   
-  %r2 r4
-  %\partial 4 % anacrouse
-  
-  %\mark \markup \box "Intro"
-  %\partial 2
-  %la8 la4 do8~ | do4. la8 sol4 la | la4. mi8~ mi2 | r1 | r2 la8 la4 do8~ | do4. la8 sol4 la4 |
-  %\break
-  %la2 r2 | r1  | r2 la4 la8 do8~ | do4. la8 sol4 la4 | la4. mi8~ mi2 | r1 | r2 la8 la4 do8~ |
-  %\break
-  %do4. la8 sol4 la4 | la4. sol8~ sol2 | r1 | r2 r4 r8 fa8 | sol8 sol fa4 la sol | fa r4 r2 |
-  %\break
-  %sol8 sol sol fa la4 sol | fa r4 r4 r8 fa8 | sol8 sol fa4 la sol | fa r4 r2 | r4 r8 la8 la sol fa sol~
-  %\break
-  %sol2 % ???
-  
   \bar "|."
 }
 \addlyrics {
@@ -89,7 +74,7 @@ diatoniqueScore =
   <<
     \new Staff {
       %\set Staff.instrumentName = "Harmonica en C"
-      \diatonicHarmonicaTab \relative do'' {
+      \diatonicHarmonicaTab \relative do''' {
         \melodie
       }
     }

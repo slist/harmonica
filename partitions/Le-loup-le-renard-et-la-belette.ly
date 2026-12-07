@@ -25,11 +25,11 @@ melodie = {
   \time 4/4
   \clef "treble^8"
   la'4 la8 la8 la4 la8 si8 | do8 si8 do8 la8 sol4 sol4 | si4 si8 do8 re4 do8 si8 |
-  \break
+  %\break
   la4 sol4 la4 r8 do8 | si4 do4 la4 r8 si8 | la4 sol4 la2 |
-  \break
+  %\break
   la4 la8 la8 la4 la8 si8 | la4 sol4 la4 r8la8 | re4 do4 la4 la4 |
-  \break
+  %\break
   re4 do4 si2 | la4 la8 si8 do2 | la8 la8 la8 sol8 la2 |
   \bar "|."
 }

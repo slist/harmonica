@@ -62,7 +62,7 @@ diatoniqueScore =
 \score {
   <<
     \new Staff { 
-      \diatonicBbHarmonicaTab \relative do''' {
+      \diatonicBbHarmonicaTab \relative do'''' {
         \melodie
       }
     }

@@ -10,6 +10,7 @@
   copyrightStatus = "copyrighted"
   composerNationality = "fr"
   youtube = "https://www.youtube.com/watch?v=-0KvBnIvTFs"
+  source = "https://musescore.com/user/17341981/scores/5938838"
 }
 
 \include "../include/harmonica.ly"
@@ -39,11 +40,9 @@
 
 melodie = {
   \time 4/4
-  %\clef "treble^8"
-  \tempo 4 = 82 % un tempo lent, « andante » typique d’une ballade française.
+  \clef "treble^8"
 
-  
-  % From https://musescore.com/user/17341981/scores/5938838
+  \tempo 4 = 82 % un tempo lent, « andante » typique d’une ballade française.
   
   fa'4. mi8 re do la fa' | mi4. re8 do la fa mi' | re4.
   %\break
@@ -84,7 +83,7 @@ diatoniqueScore =
 \score {
   <<
     \new Staff { 
-      \diatonicFHarmonicaTab \relative do' {
+      \diatonicFHarmonicaTab \relative do'' {
         \melodie
       }
     }
