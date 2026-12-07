@@ -1,4 +1,4 @@
-"""Generate index.html, gammes/index.html, private.html and difficulte.html for the harmonica site."""
+"""Generate index.html, gammes/index.html, private.html, difficulte.html and statistiques.html for the harmonica site."""
 
 import hashlib
 import logging
@@ -906,6 +906,132 @@ Fa♯, Sol, La♭, La, Si♭, Si).</p>
     logger.info("✓ difficulte.html généré")
 
 
+# Les 7 tonalités d'harmonica diatonique conseillées pour commencer
+# (https://harmonicaland.com/fr/de-quelles-tonalites-dharmonica-avez-vous-besoin-2/).
+RECOMMENDED_KEYS = ("C", "A", "G", "D", "Bb", "F", "E")
+KEY_LABELS_FR = {
+    "C": "Do", "Db": "Ré♭", "D": "Ré", "Eb": "Mi♭", "E": "Mi", "F": "Fa",
+    "F#": "Fa♯", "G": "Sol", "Ab": "La♭", "A": "La", "Bb": "Si♭", "B": "Si",
+}
+
+
+def harmonica_key_stats(songs: list[dict]) -> dict:
+    """Count, per Richter diatonic key, the songs whose diatonic tab targets it.
+
+    A song needing two harmonicas (e.g. 'D+G') counts once for each. Suzuki
+    5-hole songs are ignored (they are not a Richter tuning)."""
+    by_key: dict[str, list[dict]] = {k: [] for k in KEY_LABELS_FR}
+    richter = 0
+    for song in songs:
+        keys = song["diatonicHarmonicaKeys"].split("+")
+        if keys == ["Suzuki 5"]:
+            continue
+        richter += 1
+        for k in keys:
+            if k in by_key:
+                by_key[k].append(song)
+    return {"by_key": by_key, "richter": richter}
+
+
+def generate_statistiques_html(songs: list[dict]) -> None:
+    """Page of statistics: harmonica keys used by the scores vs the 7 recommended ones."""
+    st = harmonica_key_stats(songs)
+    by_key, total = st["by_key"], st["richter"]
+
+    def pct(n: int) -> str:
+        return _fr_num(round(100 * n / total, 1)) if total else "0"
+
+    ranked = sorted(by_key, key=lambda k: (-len(by_key[k]), KEY_LABELS_FR[k]))
+    top = max((len(v) for v in by_key.values()), default=0) or 1
+    rows = ""
+    for k in ranked:
+        n = len(by_key[k])
+        rec = k in RECOMMENDED_KEYS
+        rows += (
+            f"<tr><td>{KEY_LABELS_FR[k]} ({k})</td><td class='num'>{n}</td>"
+            f"<td class='num'>{pct(n)} %</td>"
+            f"<td><div class='bar{' rec' if rec else ''}' style='width:{100 * n / top:.1f}%'></div></td>"
+            f"<td>{'✅ conseillé' if rec else ''}</td></tr>\n"
+        )
+
+    rec_count = sum(len(by_key[k]) for k in RECOMMENDED_KEYS)
+    other_keys = [k for k in ranked if k not in RECOMMENDED_KEYS]
+    other_count = sum(len(by_key[k]) for k in other_keys)
+    unused_rec = [k for k in RECOMMENDED_KEYS if not by_key[k]]
+    rec_ranked = [k for k in ranked if k in RECOMMENDED_KEYS]
+
+    def key_name(k: str) -> str:
+        return f"{KEY_LABELS_FR[k]} ({k})"
+
+    other_items = "".join(
+        f"<li><b>{key_name(k)}</b> : "
+        + ", ".join(escape(x.get("title") or x["base"]) for x in by_key[k])
+        + "</li>\n"
+        for k in other_keys if by_key[k]
+    )
+    unused_txt = (
+        "Toutes les tonalités conseillées sont utilisées par au moins une partition."
+        if not unused_rec else
+        "Tonalités conseillées sans aucune partition : "
+        + ", ".join(key_name(k) for k in unused_rec) + "."
+    )
+
+    extra_style = """\
+.content{background:var(--surface);padding:1.5em 2em;border:1px solid var(--border);
+         border-radius:4px;max-width:900px}
+.content h1{margin-top:0}
+.content a{color:var(--accent)}
+.content table{width:auto}
+.content td.num{text-align:right}
+.content td .bar{height:1em;min-width:2px;background:var(--muted);border-radius:2px}
+.content td .bar.rec{background:var(--accent)}
+.content td:nth-child(4){width:250px}"""
+
+    content = f"""\
+<h1>Statistiques des tonalités</h1>
+
+<p>Répartition des {total} partitions pour harmonica diatonique Richter selon la tonalité de
+l'harmonica utilisée par leur tablature. Une partition qui demande deux harmonicas (par exemple Ré + Sol)
+compte pour chacun, donc la somme des pourcentages peut dépasser 100 %.</p>
+
+<h2>Tonalités utilisées</h2>
+<table>
+<thead><tr><th>Harmonica</th><th>Partitions</th><th>Part</th><th></th><th></th></tr></thead>
+<tbody>
+{rows}</tbody>
+</table>
+
+<h2>Comparaison avec les 7 harmonicas conseillés</h2>
+<p>Le jeu de départ conseillé par
+<a href="https://harmonicaland.com/fr/de-quelles-tonalites-dharmonica-avez-vous-besoin-2/">Harmonicaland</a>
+comprend les harmonicas en Do (C), La (A), Sol (G), Ré (D), Si♭ (Bb), Fa (F) et Mi (E).</p>
+<ul>
+  <li><b>Couverture</b> : ces 7 tonalités couvrent {rec_count} partitions sur {total} ({pct(rec_count)} %).
+    Les {len(other_keys)} autres tonalités en couvrent {other_count} ({pct(other_count)} %).</li>
+  <li><b>Tonalités conseillées les plus utilisées</b> : {", ".join(f"{key_name(k)} ({len(by_key[k])})" for k in rec_ranked[:3])}.</li>
+  <li><b>Tonalités conseillées les moins utilisées</b> : {", ".join(f"{key_name(k)} ({len(by_key[k])})" for k in rec_ranked[:-4:-1])}.</li>
+  <li>{unused_txt}</li>
+</ul>
+
+<h2>Partitions hors du jeu conseillé</h2>
+<ul>
+{other_items}</ul>
+<p>Grâce aux variantes transposées (voir <a href="difficulte.html">le calcul de la difficulté</a>),
+ces partitions peuvent aussi se jouer sur un harmonica conseillé.</p>
+"""
+
+    html = render(
+        "content_page.html",
+        title="Statistiques des tonalités",
+        extra_style=extra_style,
+        content=content,
+    )
+    out = os.path.join(OUTPUT_DIR, "statistiques.html")
+    with open(out, "w", encoding="utf-8") as f:
+        f.write(html)
+    logger.info("✓ statistiques.html généré")
+
+
 # --------- Summary ---------
 
 def log_summary(songs: list[dict]) -> None:
@@ -954,6 +1080,7 @@ def main() -> None:
     generate_private_html(songs, PRIVATE_HASH)
     generate_liens_utiles_html()
     generate_difficulte_html()
+    generate_statistiques_html(songs)
     copy_notes_page()
     copy_pdfjs()
     log_summary(songs)
