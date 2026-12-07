@@ -24,7 +24,8 @@
 melodie = {
   \time 3/4
   \key f \major
-  
+  \clef "treble^8"
+
   \partial 4
   f4 | f g f | d c a' | a g a | bes2. | r2 c8 c |
   c4 a c | bes g e | c a' g | f2 r8 f8 | f4 g f |
@@ -57,6 +58,9 @@ diatoniqueScore =
     }
   >>
   \layout { }
+}
+
+accords = \chordmode {
 }
 
 % ============================
