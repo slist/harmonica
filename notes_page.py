@@ -34,6 +34,10 @@ SUZUKI_DRAW = [2, 5, 9, 11, 14]
 CHROMATIC_BLOW = [0, 4, 7, 12, 12, 16, 19, 24, 24, 28, 31, 36]
 CHROMATIC_DRAW = [2, 5, 9, 11, 14, 17, 21, 23, 26, 29, 33, 35]
 
+# Roots whose major scale uses sharps (G, D, A, E, B, F♯): their notes are spelled
+# with ♯ (E harmonica: Sol♯, not La♭); flat keys and C use ♭.
+SHARP_ROOTS = {7, 2, 9, 4, 11, 6}
+
 CELL_W, ROW_H, LABEL_W, PAD = 62, 32, 128, 8
 
 
@@ -82,12 +86,13 @@ class Diagram:
 
 
 def diatonic_diagram(root: int) -> Diagram:
-    d = Diagram(10, root)
+    d = Diagram(10, root, sharps=root in SHARP_ROOTS)
     d.add_row("Overblow", "over", {h: o for h, o in RICHTER_OVERBLOW.items()})
-    d.add_row("Soufflé", "blow", {h: o for h, o in enumerate(RICHTER_BLOW, 1)})
-    for depth, label in enumerate(["½ ton", "1 ton"]):
+    # blown bends above, deepest first, so that the blown notes sit right above the holes
+    for depth, label in reversed(list(enumerate(["½ ton", "1 ton"]))):
         d.add_row(f"Bend soufflé {label}", "bend-blow",
                   {h: offs[depth] for h, offs in RICHTER_BLOW_BENDS.items() if len(offs) > depth})
+    d.add_row("Soufflé", "blow", {h: o for h, o in enumerate(RICHTER_BLOW, 1)})
     d.add_hole_numbers()
     d.add_row("Aspiré", "draw", {h: o for h, o in enumerate(RICHTER_DRAW, 1)})
     for depth, label in enumerate(["½ ton", "1 ton", "1½ ton"]):
