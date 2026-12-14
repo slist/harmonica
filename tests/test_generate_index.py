@@ -1,6 +1,11 @@
 import generate_index
 
 
+def test_public_domain_status_spellings_use_free_icon():
+    assert generate_index.copyright_icon("public-domain") == "🆓"
+    assert generate_index.copyright_icon("public domain") == "🆓"
+
+
 def test_parse_ly_metadata_reads_category(tmp_path):
     ly_file = tmp_path / "song.ly"
     ly_file.write_text(

@@ -158,7 +158,7 @@ def parse_ly_metadata(ly_path: str) -> dict:
 
 def copyright_icon(status: str) -> str:
     return {
-        "public-domain": "🆓", "copyrighted": "©",
+        "public-domain": "🆓", "public domain": "🆓", "copyrighted": "©",
         "arrangement-copyrighted": "©✍️", "unknown": "⚠️", "forbidden": "🚫",
     }.get(status, "⚠️")
 
