@@ -12,7 +12,7 @@
   instrument = "Harmonica diatonique en Fa (F)"
   enteredby = "Stéphane List"
   source = "https://www.chants-populaires-francais.com/Regroups/conscrits/princip.html"
-  copyrightStatus = "public domain"
+  copyrightStatus = "public-domain"
   composerNationality = "fr"
   youtube = ""
 }
