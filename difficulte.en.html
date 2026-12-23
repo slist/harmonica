@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Difficulty calculation</title>
+<link rel="alternate" hreflang="fr" href="difficulte.html">
+<link rel="alternate" hreflang="en" href="difficulte.en.html">
+<script>
+var PAGE_LANG="en",LANG_URLS={"en": "difficulte.en.html", "fr": "difficulte.html"};
+(function(){
+  var key='harmonica-lang';
+  var pref=null;
+  try{pref=localStorage.getItem(key);}catch(error){}
+  // Sans choix explicite : langue du navigateur (français si "fr", anglais sinon)
+  if(pref!=='fr'&&pref!=='en'){
+    var nav=(navigator.languages&&navigator.languages[0])||navigator.language||'';
+    pref=/^fr/i.test(nav)?'fr':'en';
+  }
+  if(pref!==PAGE_LANG&&LANG_URLS[pref]){
+    location.replace(LANG_URLS[pref]+location.search+location.hash);
+    return;
+  }
+  document.addEventListener('DOMContentLoaded',function(){
+    var selector=document.getElementById('lang-select');
+    if(!selector) return;
+    selector.value=PAGE_LANG;
+    selector.addEventListener('change',function(){
+      try{localStorage.setItem(key,selector.value);}catch(error){}
+      location.href=LANG_URLS[selector.value]+location.hash;
+    });
+  });
+})();
+</script>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#111827; --surface:#1b2430; --ink:#edf2f7; --muted:#a7b4c4;
+  --accent:#8db3ff; --accent-2:#f3b267; --border:#36465c;
+  --hover-surface:#243244; --row-hover:#232f3d; --control-bg:#101924;
+  --input-bg:#0f1722; --button-ink:#0b1320; --button-hover:#7aa5f7;
+  --error:#ff9b9b; --shadow:#0007; --hidden-color:#93a3b8;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#e9e7dc; --surface:#f5f3ea; --ink:#242229; --muted:#736f5f;
+  --accent:#2c3e63; --accent-2:#8a5a2c; --border:#c9c3ab;
+  --hover-surface:#e8e4d4; --row-hover:#efece0; --control-bg:#fff;
+  --input-bg:#fff; --button-ink:#fff; --button-hover:#1e2d4a;
+  --error:#a13a2f; --shadow:#0001; --hidden-color:#a9a48f;
+}
+*{box-sizing:border-box}
+.theme-control{display:flex;align-items:center;gap:.45em;font-size:.9em;color:var(--muted)}
+.theme-control label{font-weight:600}
+.theme-control select{padding:.3em .45em;border:1px solid var(--border);border-radius:4px;
+                      background:var(--control-bg);color:var(--ink);font:inherit;cursor:pointer}
+.category-filter{display:flex;align-items:center;gap:.5em;margin:.75em 0;color:var(--muted)}
+.category-filter select{padding:.3em .45em;border:1px solid var(--border);border-radius:4px;
+                        background:var(--control-bg);color:var(--ink);font:inherit;cursor:pointer}
+body{font-family:'Public Sans',sans-serif;max-width:1400px;margin:0 auto;padding:1em;
+     background:var(--bg);color:var(--ink)}
+.theme-control{justify-content:flex-end;margin-bottom:.5em}
+h1{font-family:'Cormorant Garamond',serif;font-weight:600;font-style:italic;
+   color:var(--ink);font-size:2.1em;margin:.3em 0}
+.hero{position:relative;overflow:hidden}
+.hero-art{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:.16;color:var(--accent-2);pointer-events:none}
+.hero-content{position:relative;z-index:1}
+nav a{margin-right:1em;text-decoration:none;color:var(--accent);font-weight:600}
+nav a:hover{text-decoration:underline}
+table{border-collapse:collapse;width:100%;font-size:0.88em;background:var(--surface)}
+thead th{background:var(--surface);cursor:pointer;user-select:none;white-space:nowrap;
+         padding:7px 9px;border:1px solid var(--border);text-align:center;
+         font-weight:600;color:var(--muted);text-transform:uppercase;font-size:.78em;letter-spacing:.03em}
+thead th:hover{background:var(--hover-surface)}
+thead th.col-pdf{white-space:normal;word-break:break-word}
+td.col-pdf{width:3em;text-align:center}
+thead th.sort-asc::after{content:" ▲";font-size:.8em}
+thead th.sort-desc::after{content:" ▼";font-size:.8em}
+tbody td{border:1px solid var(--border);padding:5px 8px;text-align:center}
+tbody td:first-child{text-align:left}
+tbody td:nth-child(2),tbody td:nth-child(3){text-align:left}
+tbody tr:hover{background:var(--row-hover)}
+.hidden{color:var(--hidden-color);font-style:italic}
+.badge{font-size:1.1em}
+.harmo-key{font-size:1.15em;font-weight:700;color:var(--accent);text-decoration:none}
+.harmo-key:hover{text-decoration:underline}
+/* login form */
+#login-section{max-width:340px;margin:4em auto;padding:2em;background:var(--surface);
+               border:1px solid var(--border);border-radius:4px;text-align:center;box-shadow:0 2px 8px var(--shadow)}
+#login-section h2{margin-top:0;font-family:'Cormorant Garamond',serif}
+#pwd-input{width:100%;padding:.5em;font-size:1em;margin:.5em 0;border:1px solid var(--border);
+           border-radius:4px;font-family:'Public Sans',sans-serif;background:var(--input-bg);color:var(--ink)}
+#login-btn{padding:.5em 1.5em;font-size:1em;background:var(--accent);color:var(--button-ink);border:none;
+           border-radius:4px;cursor:pointer;font-family:'Public Sans',sans-serif;font-weight:600}
+#login-btn:hover{background:var(--button-hover)}
+#login-error{color:var(--error);margin-top:.5em;display:none}
+</style>
+<script>
+(function(){
+  var storageKey='harmonica-theme';
+  var theme='dark';
+  var saved=false;
+  var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: light)'):null;
+  // Par défaut : réglage de l'appareil (clair/sombre), sombre si inconnu
+  if(mq&&mq.matches) theme='light';
+  try{
+    var savedTheme=localStorage.getItem(storageKey);
+    if(savedTheme==='light'||savedTheme==='dark'){theme=savedTheme;saved=true;}
+  }catch(error){
+    console.error('Impossible de lire le thème enregistré.',error);
+  }
+  document.documentElement.dataset.theme=theme;
+
+  // Sans choix explicite, suivre les changements du réglage de l'appareil
+  if(mq&&!saved&&mq.addEventListener){
+    mq.addEventListener('change',function(e){
+      if(saved) return;
+      theme=e.matches?'light':'dark';
+      document.documentElement.dataset.theme=theme;
+      var sel=document.getElementById('theme-select');
+      if(sel) sel.value=theme;
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded',function(){
+    var selector=document.getElementById('theme-select');
+    if(!selector) return;
+    selector.value=theme;
+    selector.addEventListener('change',function(){
+      theme=selector.value==='light'?'light':'dark';
+      saved=true;
+      document.documentElement.dataset.theme=theme;
+      try{
+        localStorage.setItem(storageKey,theme);
+      }catch(error){
+        console.error('Impossible d’enregistrer le thème choisi.',error);
+      }
+    });
+  });
+})();
+</script>
+<style>
+.content{background:var(--surface);padding:1.5em 2em;border:1px solid var(--border);
+         border-radius:4px;max-width:900px}
+.content h1{margin-top:0}
+.content a{color:var(--accent)}
+.content math[display=block]{margin:1em 0;font-size:1.15em}
+.content table{width:auto}
+</style>
+</head>
+<body>
+<div class="theme-control">
+  <label for="lang-select">Language</label>
+  <select id="lang-select">
+    <option value="fr">Français</option>
+    <option value="en">English</option>
+  </select>
+  <label for="theme-select">Theme</label>
+  <select id="theme-select">
+    <option value="dark">Dark</option>
+    <option value="light">Light</option>
+  </select>
+</div>
+<nav>
+  <a href="index.en.html">← Sheet music</a>
+</nav>
+<br>
+<div class="content">
+<h1>Difficulty calculation</h1>
+
+<p>The difficulty of each score is computed automatically from the melody in the LilyPond file
+(the <code>melodie</code> variable), for the diatonic harmonica used by the tablature:
+10-hole Richter (C, D, E, F, G, A, B♭) or 5-hole Suzuki.</p>
+
+<h2>1. Note positions</h2>
+<p>Each note is converted into a number of semitones above the harmonica's root, then mapped to a hole <i>h</i>
+and a technique (blow/draw, bend, overblow, overdraw), using the same table as the tablature.
+Notes outside the range are ignored.</p>
+
+<h2>2. Technique score <i>T</i></h2>
+<table>
+<thead><tr><th>Symbol</th><th>Variable</th><th>What is counted</th><th>Weight</th></tr></thead>
+<tbody>
+<tr><td>↕</td><td><i>B</i></td><td>notes requiring a bend</td><td>1</td></tr>
+<tr><td>⊕</td><td><i>O</i></td><td>notes requiring an overblow</td><td>3</td></tr>
+<tr><td>⊗</td><td><i>D</i></td><td>notes requiring an overdraw</td><td>3</td></tr>
+<tr><td>↔</td><td><i>J</i></td><td>big jumps: leaps of at least 3 holes between two successive notes,
+  weighted by their size</td><td>1</td></tr>
+<tr><td>▲</td><td><i>A</i></td><td>notes played in the high register (holes 9 to 10)</td><td>0.5</td></tr>
+</tbody>
+</table>
+<math display="block">
+  <mi>T</mi><mo>=</mo>
+  <msub><mi>w</mi><mi>B</mi></msub><mi>B</mi><mo>+</mo>
+  <msub><mi>w</mi><mi>O</mi></msub><mi>O</mi><mo>+</mo>
+  <msub><mi>w</mi><mi>D</mi></msub><mi>D</mi><mo>+</mo>
+  <msub><mi>w</mi><mi>J</mi></msub><mi>J</mi><mo>+</mo>
+  <msub><mi>w</mi><mi>A</mi></msub><mi>A</mi>
+</math>
+
+<p>With the current weights:</p>
+<math display="block">
+  <mi>T</mi><mo>=</mo>
+  <mn>1</mn><mi>B</mi><mo>+</mo>
+  <mn>3</mn><mi>O</mi><mo>+</mo>
+  <mn>3</mn><mi>D</mi><mo>+</mo>
+  <mn>1</mn><mi>J</mi><mo>+</mo>
+  <mn>0.5</mn><mi>A</mi>
+</math>
+
+<p>Writing <i>h<sub>i</sub></i> for the hole of the <i>i</i>-th note and
+<i>s</i> = 3 for the big-jump threshold:</p>
+<math display="block">
+  <mi>J</mi><mo>=</mo>
+  <munder>
+    <mo>∑</mo>
+    <mrow><mi>i</mi><mo>:</mo><mo>|</mo><msub><mi>h</mi><mi>i</mi></msub><mo>−</mo>
+      <msub><mi>h</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>|</mo><mo>≥</mo><mi>s</mi></mrow>
+  </munder>
+  <mrow><mo>(</mo><mo>|</mo><msub><mi>h</mi><mi>i</mi></msub><mo>−</mo>
+    <msub><mi>h</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>|</mo>
+    <mo>−</mo><mi>s</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow>
+  <mspace width="2em"/>
+  <mi>A</mi><mo>=</mo>
+  <mo>#</mo><mrow><mo>{</mo><mi>i</mi><mo>:</mo><msub><mi>h</mi><mi>i</mi></msub><mo>≥</mo><mn>9</mn><mo>}</mo></mrow>
+</math>
+
+<p>A leap of 3 holes therefore counts 1, a leap of 4 holes counts 2, and so on.
+The ↔ badge shows the number of big jumps, and <i>J</i> their weighted sum.</p>
+
+<table>
+<thead><tr><th>Level</th><th>Condition</th></tr></thead>
+<tbody>
+<tr><td>🟢 easy</td><td>T = 0</td></tr>
+<tr><td>🟡 medium</td><td>0 &lt; T ≤ 5</td></tr>
+<tr><td>🔴 hard</td><td>T &gt; 5</td></tr>
+</tbody>
+</table>
+
+<h2>3. Speed index <i>V</i></h2>
+<p>From the tempo (<code>\tempo 4 = …</code>, 100 by default) and the smallest
+note value <i>d</i> of the melody (4 = quarter note, 8 = eighth note, 16 = sixteenth note;
+4 by default):</p>
+<math display="block">
+  <mi>V</mi><mo>=</mo>
+  <mfrac><mrow><mi>tempo</mi><mo>×</mo><mi>d</mi></mrow><mn>240</mn></mfrac>
+</math>
+<table>
+<thead><tr><th></th><th>Speed</th><th>Condition</th></tr></thead>
+<tbody>
+<tr><td>⚡</td><td>very fast</td><td>V ≥ 7</td></tr>
+<tr><td>🏃</td><td>fast</td><td>V ≥ 4</td></tr>
+<tr><td>🎵</td><td>moderate</td><td>V ≥ 2</td></tr>
+<tr><td>🐢</td><td>slow</td><td>V ≥ 0</td></tr>
+</tbody>
+</table>
+
+<h2>4. Sorting the Difficulty column</h2>
+<math display="block"><mi>S</mi><mo>=</mo><mi>T</mi><mo>+</mo><mi>V</mi></math>
+
+<h2>5. Playing on another harmonica</h2>
+<p>This block, shown on the pages of diatonic Richter scores, is not part of the difficulty score.
+It offers the same score for a harmonica in another key (C, D♭, D, E♭, E, F, F♯, G, A♭, A, B♭, B).</p>
+<ul>
+  <li><b>Same tablature</b>: playing the tablature on a harmonica in another key requires exactly the same
+    gestures, hence the same bends, overblows and overdraws. Only the pitch of the piece changes.</li>
+  <li><b>Transposition</b>: the score is recompiled with all its notes and chords shifted by the shortest possible
+    interval (from −6 to +5 semitones). For example, a piece written for an E♭ harmonica and played on a
+    C harmonica is transposed 3 semitones down. The tablature numbers are those of the original
+    file, computed before the transposition.</li>
+  <li><b>Files</b>: these variants are generated automatically during compilation (LilyPond option
+    <code>-dplay-on</code>, see <code>include/harmonica.ly</code>), as PDF only, without audio recording.
+    They are not produced for 5-hole Suzuki scores, nor for those marked
+    <code>transposition = "false"</code> in their header.</li>
+</ul>
+
+<h2>Limitations</h2>
+<ul>
+  <li>Notes are counted, not passages: a long song gets a higher score.</li>
+  <li>Rests and breaths are not taken into account in the jumps.</li>
+  <li>Only one tuning is used per score (a harmonica change in the middle of a piece is ignored).</li>
+  <li>Transposed scores are only produced for the diatonic Richter (neither 5-hole Suzuki nor chromatic).</li>
+</ul>
+
+</div>
+</body>
+</html>

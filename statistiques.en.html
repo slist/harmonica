@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Key statistics</title>
+<link rel="alternate" hreflang="fr" href="statistiques.html">
+<link rel="alternate" hreflang="en" href="statistiques.en.html">
+<script>
+var PAGE_LANG="en",LANG_URLS={"en": "statistiques.en.html", "fr": "statistiques.html"};
+(function(){
+  var key='harmonica-lang';
+  var pref=null;
+  try{pref=localStorage.getItem(key);}catch(error){}
+  // Sans choix explicite : langue du navigateur (français si "fr", anglais sinon)
+  if(pref!=='fr'&&pref!=='en'){
+    var nav=(navigator.languages&&navigator.languages[0])||navigator.language||'';
+    pref=/^fr/i.test(nav)?'fr':'en';
+  }
+  if(pref!==PAGE_LANG&&LANG_URLS[pref]){
+    location.replace(LANG_URLS[pref]+location.search+location.hash);
+    return;
+  }
+  document.addEventListener('DOMContentLoaded',function(){
+    var selector=document.getElementById('lang-select');
+    if(!selector) return;
+    selector.value=PAGE_LANG;
+    selector.addEventListener('change',function(){
+      try{localStorage.setItem(key,selector.value);}catch(error){}
+      location.href=LANG_URLS[selector.value]+location.hash;
+    });
+  });
+})();
+</script>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#111827; --surface:#1b2430; --ink:#edf2f7; --muted:#a7b4c4;
+  --accent:#8db3ff; --accent-2:#f3b267; --border:#36465c;
+  --hover-surface:#243244; --row-hover:#232f3d; --control-bg:#101924;
+  --input-bg:#0f1722; --button-ink:#0b1320; --button-hover:#7aa5f7;
+  --error:#ff9b9b; --shadow:#0007; --hidden-color:#93a3b8;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#e9e7dc; --surface:#f5f3ea; --ink:#242229; --muted:#736f5f;
+  --accent:#2c3e63; --accent-2:#8a5a2c; --border:#c9c3ab;
+  --hover-surface:#e8e4d4; --row-hover:#efece0; --control-bg:#fff;
+  --input-bg:#fff; --button-ink:#fff; --button-hover:#1e2d4a;
+  --error:#a13a2f; --shadow:#0001; --hidden-color:#a9a48f;
+}
+*{box-sizing:border-box}
+.theme-control{display:flex;align-items:center;gap:.45em;font-size:.9em;color:var(--muted)}
+.theme-control label{font-weight:600}
+.theme-control select{padding:.3em .45em;border:1px solid var(--border);border-radius:4px;
+                      background:var(--control-bg);color:var(--ink);font:inherit;cursor:pointer}
+.category-filter{display:flex;align-items:center;gap:.5em;margin:.75em 0;color:var(--muted)}
+.category-filter select{padding:.3em .45em;border:1px solid var(--border);border-radius:4px;
+                        background:var(--control-bg);color:var(--ink);font:inherit;cursor:pointer}
+body{font-family:'Public Sans',sans-serif;max-width:1400px;margin:0 auto;padding:1em;
+     background:var(--bg);color:var(--ink)}
+.theme-control{justify-content:flex-end;margin-bottom:.5em}
+h1{font-family:'Cormorant Garamond',serif;font-weight:600;font-style:italic;
+   color:var(--ink);font-size:2.1em;margin:.3em 0}
+.hero{position:relative;overflow:hidden}
+.hero-art{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:.16;color:var(--accent-2);pointer-events:none}
+.hero-content{position:relative;z-index:1}
+nav a{margin-right:1em;text-decoration:none;color:var(--accent);font-weight:600}
+nav a:hover{text-decoration:underline}
+table{border-collapse:collapse;width:100%;font-size:0.88em;background:var(--surface)}
+thead th{background:var(--surface);cursor:pointer;user-select:none;white-space:nowrap;
+         padding:7px 9px;border:1px solid var(--border);text-align:center;
+         font-weight:600;color:var(--muted);text-transform:uppercase;font-size:.78em;letter-spacing:.03em}
+thead th:hover{background:var(--hover-surface)}
+thead th.col-pdf{white-space:normal;word-break:break-word}
+td.col-pdf{width:3em;text-align:center}
+thead th.sort-asc::after{content:" ▲";font-size:.8em}
+thead th.sort-desc::after{content:" ▼";font-size:.8em}
+tbody td{border:1px solid var(--border);padding:5px 8px;text-align:center}
+tbody td:first-child{text-align:left}
+tbody td:nth-child(2),tbody td:nth-child(3){text-align:left}
+tbody tr:hover{background:var(--row-hover)}
+.hidden{color:var(--hidden-color);font-style:italic}
+.badge{font-size:1.1em}
+.harmo-key{font-size:1.15em;font-weight:700;color:var(--accent);text-decoration:none}
+.harmo-key:hover{text-decoration:underline}
+/* login form */
+#login-section{max-width:340px;margin:4em auto;padding:2em;background:var(--surface);
+               border:1px solid var(--border);border-radius:4px;text-align:center;box-shadow:0 2px 8px var(--shadow)}
+#login-section h2{margin-top:0;font-family:'Cormorant Garamond',serif}
+#pwd-input{width:100%;padding:.5em;font-size:1em;margin:.5em 0;border:1px solid var(--border);
+           border-radius:4px;font-family:'Public Sans',sans-serif;background:var(--input-bg);color:var(--ink)}
+#login-btn{padding:.5em 1.5em;font-size:1em;background:var(--accent);color:var(--button-ink);border:none;
+           border-radius:4px;cursor:pointer;font-family:'Public Sans',sans-serif;font-weight:600}
+#login-btn:hover{background:var(--button-hover)}
+#login-error{color:var(--error);margin-top:.5em;display:none}
+</style>
+<script>
+(function(){
+  var storageKey='harmonica-theme';
+  var theme='dark';
+  var saved=false;
+  var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: light)'):null;
+  // Par défaut : réglage de l'appareil (clair/sombre), sombre si inconnu
+  if(mq&&mq.matches) theme='light';
+  try{
+    var savedTheme=localStorage.getItem(storageKey);
+    if(savedTheme==='light'||savedTheme==='dark'){theme=savedTheme;saved=true;}
+  }catch(error){
+    console.error('Impossible de lire le thème enregistré.',error);
+  }
+  document.documentElement.dataset.theme=theme;
+
+  // Sans choix explicite, suivre les changements du réglage de l'appareil
+  if(mq&&!saved&&mq.addEventListener){
+    mq.addEventListener('change',function(e){
+      if(saved) return;
+      theme=e.matches?'light':'dark';
+      document.documentElement.dataset.theme=theme;
+      var sel=document.getElementById('theme-select');
+      if(sel) sel.value=theme;
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded',function(){
+    var selector=document.getElementById('theme-select');
+    if(!selector) return;
+    selector.value=theme;
+    selector.addEventListener('change',function(){
+      theme=selector.value==='light'?'light':'dark';
+      saved=true;
+      document.documentElement.dataset.theme=theme;
+      try{
+        localStorage.setItem(storageKey,theme);
+      }catch(error){
+        console.error('Impossible d’enregistrer le thème choisi.',error);
+      }
+    });
+  });
+})();
+</script>
+<style>
+.content{background:var(--surface);padding:1.5em 2em;border:1px solid var(--border);
+         border-radius:4px;max-width:900px}
+.content h1{margin-top:0}
+.content a{color:var(--accent)}
+.content table{width:auto}
+.content td.num{text-align:right}
+.content td .bar{height:1em;min-width:2px;background:var(--muted);border-radius:2px}
+.content td .bar.rec{background:var(--accent)}
+.content td:nth-child(4){width:250px}
+</style>
+</head>
+<body>
+<div class="theme-control">
+  <label for="lang-select">Language</label>
+  <select id="lang-select">
+    <option value="fr">Français</option>
+    <option value="en">English</option>
+  </select>
+  <label for="theme-select">Theme</label>
+  <select id="theme-select">
+    <option value="dark">Dark</option>
+    <option value="light">Light</option>
+  </select>
+</div>
+<nav>
+  <a href="index.en.html">← Sheet music</a>
+</nav>
+<br>
+<div class="content">
+<h1>Key statistics</h1>
+
+<p>Breakdown of the 112 scores for 10-hole Richter diatonic harmonica by the key of the
+harmonica used by their tablature. A score that needs two harmonicas (for example D + G)
+counts for each of them, so the percentages can add up to more than 100%.</p>
+
+<h2>Keys in use</h2>
+<table>
+<thead><tr><th>Harmonica</th><th>Scores</th><th>Share</th><th></th><th></th></tr></thead>
+<tbody>
+<tr><td>C</td><td class='num'>59</td><td class='num'>52.7 %</td><td><div class='bar rec' style='width:100.0%'></div></td><td>✅ recommended</td></tr>
+<tr><td>F</td><td class='num'>17</td><td class='num'>15.2 %</td><td><div class='bar rec' style='width:28.8%'></div></td><td>✅ recommended</td></tr>
+<tr><td>G</td><td class='num'>13</td><td class='num'>11.6 %</td><td><div class='bar rec' style='width:22.0%'></div></td><td>✅ recommended</td></tr>
+<tr><td>D</td><td class='num'>12</td><td class='num'>10.7 %</td><td><div class='bar rec' style='width:20.3%'></div></td><td>✅ recommended</td></tr>
+<tr><td>Bb</td><td class='num'>4</td><td class='num'>3.6 %</td><td><div class='bar rec' style='width:6.8%'></div></td><td>✅ recommended</td></tr>
+<tr><td>E</td><td class='num'>3</td><td class='num'>2.7 %</td><td><div class='bar rec' style='width:5.1%'></div></td><td>✅ recommended</td></tr>
+<tr><td>A</td><td class='num'>2</td><td class='num'>1.8 %</td><td><div class='bar rec' style='width:3.4%'></div></td><td>✅ recommended</td></tr>
+<tr><td>Ab</td><td class='num'>1</td><td class='num'>0.9 %</td><td><div class='bar' style='width:1.7%'></div></td><td></td></tr>
+<tr><td>Eb</td><td class='num'>1</td><td class='num'>0.9 %</td><td><div class='bar' style='width:1.7%'></div></td><td></td></tr>
+<tr><td>Db</td><td class='num'>1</td><td class='num'>0.9 %</td><td><div class='bar' style='width:1.7%'></div></td><td></td></tr>
+<tr><td>F#</td><td class='num'>0</td><td class='num'>0 %</td><td><div class='bar' style='width:0.0%'></div></td><td></td></tr>
+<tr><td>B</td><td class='num'>0</td><td class='num'>0 %</td><td><div class='bar' style='width:0.0%'></div></td><td></td></tr>
+</tbody>
+</table>
+
+<h2>Comparison with the 7 recommended harmonicas</h2>
+<p>The starter set recommended by
+<a href="https://harmonicaland.com/fr/de-quelles-tonalites-dharmonica-avez-vous-besoin-2/">Harmonicaland</a>
+(page in French) is made of the harmonicas in C, A, G, D, B♭ (Bb), F and E.</p>
+<ul>
+  <li><b>Coverage</b>: these 7 keys cover 110 of 112 scores (98.2%).
+    The other 5 keys cover 3 (2.7%).</li>
+  <li><b>Most used recommended keys</b>: C (59), F (17), G (13).</li>
+  <li><b>Least used recommended keys</b>: A (2), E (3), Bb (4).</li>
+  <li>All the recommended keys are used by at least one score.</li>
+</ul>
+
+<h2>Scores outside the recommended set</h2>
+<ul>
+<li><b>Ab</b> : All of Me</li>
+<li><b>Eb</b> : Believe Me, If All Those Endearing Young Charms</li>
+<li><b>Db</b> : Jimmy</li>
+</ul>
+<p>Thanks to the transposed variants (see <a href="difficulte.en.html">the difficulty calculation</a>),
+these scores can also be played on a recommended harmonica.</p>
+
+</div>
+</body>
+</html>

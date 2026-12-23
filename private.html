@@ -4,6 +4,34 @@
 <meta charset="UTF-8">
 <title>Partitions — Accès privé</title>
 <meta name="robots" content="noindex,nofollow">
+<link rel="alternate" hreflang="fr" href="private.html">
+<link rel="alternate" hreflang="en" href="private.en.html">
+<script>
+var PAGE_LANG="fr",LANG_URLS={"en": "private.en.html", "fr": "private.html"};
+(function(){
+  var key='harmonica-lang';
+  var pref=null;
+  try{pref=localStorage.getItem(key);}catch(error){}
+  // Sans choix explicite : langue du navigateur (français si "fr", anglais sinon)
+  if(pref!=='fr'&&pref!=='en'){
+    var nav=(navigator.languages&&navigator.languages[0])||navigator.language||'';
+    pref=/^fr/i.test(nav)?'fr':'en';
+  }
+  if(pref!==PAGE_LANG&&LANG_URLS[pref]){
+    location.replace(LANG_URLS[pref]+location.search+location.hash);
+    return;
+  }
+  document.addEventListener('DOMContentLoaded',function(){
+    var selector=document.getElementById('lang-select');
+    if(!selector) return;
+    selector.value=PAGE_LANG;
+    selector.addEventListener('change',function(){
+      try{localStorage.setItem(key,selector.value);}catch(error){}
+      location.href=LANG_URLS[selector.value]+location.hash;
+    });
+  });
+})();
+</script>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -120,6 +148,11 @@ tbody tr:hover{background:var(--row-hover)}
 </head>
 <body>
 <div class="theme-control">
+  <label for="lang-select">Langue</label>
+  <select id="lang-select">
+    <option value="fr">Français</option>
+    <option value="en">English</option>
+  </select>
   <label for="theme-select">Thème</label>
   <select id="theme-select">
     <option value="dark">Sombre</option>
@@ -175,7 +208,7 @@ tbody tr:hover{background:var(--row-hover)}
 </svg>
 <div class="hero-content"><h1>Partitions Harmonica — Accès complet</h1></div></div>
 <nav>
-  <a href="gammes/">📖 Gammes &amp; Scales</a>
+  <a href="gammes/index.html">📖 Gammes &amp; Scales</a>
   <a href="liens-utiles.html">🔗 Liens utiles</a>
   <a href="notes-harmonica.html">🎼 Notes des harmonicas</a>
   <a href="difficulte.html">🎯 Calcul de la difficulté</a>
@@ -183,10 +216,10 @@ tbody tr:hover{background:var(--row-hover)}
 </nav>
 <br>
 <ul>
-  <li><a href="all_diatonique.pdf?v=f9b2541">Toutes les partitions diatoniques (PDF)</a></li>
-  <li><a href="all_chromatique.pdf?v=f9b2541">Toutes les partitions chromatiques (PDF)</a></li>
-  <li><a href="all_partition.pdf?v=f9b2541">Toutes les partitions sans tablature harmonica (PDF)</a></li>
-  <li><a href="all_suzuki5.pdf?v=f9b2541">Toutes les partitions pour Suzuki 5 trous (PDF)</a></li>
+  <li><a href="all_diatonique.pdf?v=3c51eda">Toutes les partitions diatoniques (PDF)</a></li>
+  <li><a href="all_chromatique.pdf?v=3c51eda">Toutes les partitions chromatiques (PDF)</a></li>
+  <li><a href="all_partition.pdf?v=3c51eda">Toutes les partitions sans tablature harmonica (PDF)</a></li>
+  <li><a href="all_suzuki5.pdf?v=3c51eda">Toutes les partitions pour Suzuki 5 trous (PDF)</a></li>
 </ul>
 <p>118 partitions (toutes, y compris sous droits)</p>
 <div class="category-filter">

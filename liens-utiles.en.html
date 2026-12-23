@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Useful links</title>
+<link rel="alternate" hreflang="fr" href="liens-utiles.html">
+<link rel="alternate" hreflang="en" href="liens-utiles.en.html">
+<script>
+var PAGE_LANG="en",LANG_URLS={"en": "liens-utiles.en.html", "fr": "liens-utiles.html"};
+(function(){
+  var key='harmonica-lang';
+  var pref=null;
+  try{pref=localStorage.getItem(key);}catch(error){}
+  // Sans choix explicite : langue du navigateur (français si "fr", anglais sinon)
+  if(pref!=='fr'&&pref!=='en'){
+    var nav=(navigator.languages&&navigator.languages[0])||navigator.language||'';
+    pref=/^fr/i.test(nav)?'fr':'en';
+  }
+  if(pref!==PAGE_LANG&&LANG_URLS[pref]){
+    location.replace(LANG_URLS[pref]+location.search+location.hash);
+    return;
+  }
+  document.addEventListener('DOMContentLoaded',function(){
+    var selector=document.getElementById('lang-select');
+    if(!selector) return;
+    selector.value=PAGE_LANG;
+    selector.addEventListener('change',function(){
+      try{localStorage.setItem(key,selector.value);}catch(error){}
+      location.href=LANG_URLS[selector.value]+location.hash;
+    });
+  });
+})();
+</script>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#111827; --surface:#1b2430; --ink:#edf2f7; --muted:#a7b4c4;
+  --accent:#8db3ff; --accent-2:#f3b267; --border:#36465c;
+  --hover-surface:#243244; --row-hover:#232f3d; --control-bg:#101924;
+  --input-bg:#0f1722; --button-ink:#0b1320; --button-hover:#7aa5f7;
+  --error:#ff9b9b; --shadow:#0007; --hidden-color:#93a3b8;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#e9e7dc; --surface:#f5f3ea; --ink:#242229; --muted:#736f5f;
+  --accent:#2c3e63; --accent-2:#8a5a2c; --border:#c9c3ab;
+  --hover-surface:#e8e4d4; --row-hover:#efece0; --control-bg:#fff;
+  --input-bg:#fff; --button-ink:#fff; --button-hover:#1e2d4a;
+  --error:#a13a2f; --shadow:#0001; --hidden-color:#a9a48f;
+}
+*{box-sizing:border-box}
+.theme-control{display:flex;align-items:center;gap:.45em;font-size:.9em;color:var(--muted)}
+.theme-control label{font-weight:600}
+.theme-control select{padding:.3em .45em;border:1px solid var(--border);border-radius:4px;
+                      background:var(--control-bg);color:var(--ink);font:inherit;cursor:pointer}
+.category-filter{display:flex;align-items:center;gap:.5em;margin:.75em 0;color:var(--muted)}
+.category-filter select{padding:.3em .45em;border:1px solid var(--border);border-radius:4px;
+                        background:var(--control-bg);color:var(--ink);font:inherit;cursor:pointer}
+body{font-family:'Public Sans',sans-serif;max-width:1400px;margin:0 auto;padding:1em;
+     background:var(--bg);color:var(--ink)}
+.theme-control{justify-content:flex-end;margin-bottom:.5em}
+h1{font-family:'Cormorant Garamond',serif;font-weight:600;font-style:italic;
+   color:var(--ink);font-size:2.1em;margin:.3em 0}
+.hero{position:relative;overflow:hidden}
+.hero-art{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:.16;color:var(--accent-2);pointer-events:none}
+.hero-content{position:relative;z-index:1}
+nav a{margin-right:1em;text-decoration:none;color:var(--accent);font-weight:600}
+nav a:hover{text-decoration:underline}
+table{border-collapse:collapse;width:100%;font-size:0.88em;background:var(--surface)}
+thead th{background:var(--surface);cursor:pointer;user-select:none;white-space:nowrap;
+         padding:7px 9px;border:1px solid var(--border);text-align:center;
+         font-weight:600;color:var(--muted);text-transform:uppercase;font-size:.78em;letter-spacing:.03em}
+thead th:hover{background:var(--hover-surface)}
+thead th.col-pdf{white-space:normal;word-break:break-word}
+td.col-pdf{width:3em;text-align:center}
+thead th.sort-asc::after{content:" ▲";font-size:.8em}
+thead th.sort-desc::after{content:" ▼";font-size:.8em}
+tbody td{border:1px solid var(--border);padding:5px 8px;text-align:center}
+tbody td:first-child{text-align:left}
+tbody td:nth-child(2),tbody td:nth-child(3){text-align:left}
+tbody tr:hover{background:var(--row-hover)}
+.hidden{color:var(--hidden-color);font-style:italic}
+.badge{font-size:1.1em}
+.harmo-key{font-size:1.15em;font-weight:700;color:var(--accent);text-decoration:none}
+.harmo-key:hover{text-decoration:underline}
+/* login form */
+#login-section{max-width:340px;margin:4em auto;padding:2em;background:var(--surface);
+               border:1px solid var(--border);border-radius:4px;text-align:center;box-shadow:0 2px 8px var(--shadow)}
+#login-section h2{margin-top:0;font-family:'Cormorant Garamond',serif}
+#pwd-input{width:100%;padding:.5em;font-size:1em;margin:.5em 0;border:1px solid var(--border);
+           border-radius:4px;font-family:'Public Sans',sans-serif;background:var(--input-bg);color:var(--ink)}
+#login-btn{padding:.5em 1.5em;font-size:1em;background:var(--accent);color:var(--button-ink);border:none;
+           border-radius:4px;cursor:pointer;font-family:'Public Sans',sans-serif;font-weight:600}
+#login-btn:hover{background:var(--button-hover)}
+#login-error{color:var(--error);margin-top:.5em;display:none}
+</style>
+<script>
+(function(){
+  var storageKey='harmonica-theme';
+  var theme='dark';
+  var saved=false;
+  var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: light)'):null;
+  // Par défaut : réglage de l'appareil (clair/sombre), sombre si inconnu
+  if(mq&&mq.matches) theme='light';
+  try{
+    var savedTheme=localStorage.getItem(storageKey);
+    if(savedTheme==='light'||savedTheme==='dark'){theme=savedTheme;saved=true;}
+  }catch(error){
+    console.error('Impossible de lire le thème enregistré.',error);
+  }
+  document.documentElement.dataset.theme=theme;
+
+  // Sans choix explicite, suivre les changements du réglage de l'appareil
+  if(mq&&!saved&&mq.addEventListener){
+    mq.addEventListener('change',function(e){
+      if(saved) return;
+      theme=e.matches?'light':'dark';
+      document.documentElement.dataset.theme=theme;
+      var sel=document.getElementById('theme-select');
+      if(sel) sel.value=theme;
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded',function(){
+    var selector=document.getElementById('theme-select');
+    if(!selector) return;
+    selector.value=theme;
+    selector.addEventListener('change',function(){
+      theme=selector.value==='light'?'light':'dark';
+      saved=true;
+      document.documentElement.dataset.theme=theme;
+      try{
+        localStorage.setItem(storageKey,theme);
+      }catch(error){
+        console.error('Impossible d’enregistrer le thème choisi.',error);
+      }
+    });
+  });
+})();
+</script>
+<style>
+.content{background:var(--surface);padding:1.5em 2em;border:1px solid var(--border);
+         border-radius:4px;max-width:900px}
+.content h1{margin-top:0}
+.content ul{padding-left:1.4em}
+.content a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="theme-control">
+  <label for="lang-select">Language</label>
+  <select id="lang-select">
+    <option value="fr">Français</option>
+    <option value="en">English</option>
+  </select>
+  <label for="theme-select">Theme</label>
+  <select id="theme-select">
+    <option value="dark">Dark</option>
+    <option value="light">Light</option>
+  </select>
+</div>
+<nav>
+  <a href="index.en.html">← Sheet music</a>
+</nav>
+<br>
+<div class="content">
+<h1 id="useful-links">Useful links</h1>
+<p>I really enjoy playing the harmonica, and the resources available on the Internet are so numerous and scattered that it is useful to make a selection. A selection needs a criterion: otherwise, as a developer would, one could simply write a script that scrapes thousands of YouTube videos, but that would not really help anyone get better at the harmonica. The criterion used here is simple: every resource listed has been watched personally and judged to be of good quality. If you also love the harmonica and know some good resources, feel free to suggest them.</p>
+<h2 id="contents">Contents</h2>
+<ul>
+<li><a href="#useful-links">Useful links</a><ul>
+<li><a href="#contents">Contents</a></li>
+<li><a href="#resources-in-french">Resources in French</a><ul>
+<li><a href="#youtube-fr">YouTube (FR)</a></li>
+<li><a href="#web-fr">Web (FR)</a></li>
+</ul>
+</li>
+<li><a href="#resources-in-english">Resources in English</a><ul>
+<li><a href="#youtube-en">YouTube (EN)</a><ul>
+<li><a href="#beginner-course-by-liam-ward">Beginner course by Liam Ward</a></li>
+</ul>
+</li>
+<li><a href="#web-en">Web (EN)</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h2 id="resources-in-french">Resources in French</h2>
+<h3 id="youtube-fr">YouTube (FR)</h3>
+<ul>
+<li><a href="https://www.youtube.com/@apprendrelharmonica">https://www.youtube.com/@apprendrelharmonica</a> Paul Lassey</li>
+<li><a href="https://www.youtube.com/@GuillaumeRobin">https://www.youtube.com/@GuillaumeRobin</a> Guillaume Robin</li>
+<li><a href="https://www.youtube.com/@harmonicatablatures">https://www.youtube.com/@harmonicatablatures</a></li>
+<li><a href="https://www.youtube.com/@HarmoChopin">https://www.youtube.com/@HarmoChopin</a></li>
+<li><a href="https://www.youtube.com/@beijaJeanzac">https://www.youtube.com/@beijaJeanzac</a></li>
+<li><a href="https://www.youtube.com/@jean-louischarton2251">https://www.youtube.com/@jean-louischarton2251</a></li>
+<li><a href="https://www.youtube.com/@apprendrelharmonica2381">https://www.youtube.com/@apprendrelharmonica2381</a></li>
+<li><a href="https://www.youtube.com/@FlorenceGacoinMarks">https://www.youtube.com/@FlorenceGacoinMarks</a></li>
+<li><a href="https://www.youtube.com/gregzlap">https://www.youtube.com/gregzlap</a></li>
+<li><a href="https://www.youtube.com/channel/UCSsFJZEliooPyp15IG6VsBg">https://www.youtube.com/channel/UCSsFJZEliooPyp15IG6VsBg</a> Jean-Jacques Milteau</li>
+</ul>
+<h3 id="web-fr">Web (FR)</h3>
+<ul>
+<li><a href="http://frans.free.fr/lilypond/">http://frans.free.fr/lilypond/</a></li>
+<li><a href="https://fr.scoutwiki.org">https://fr.scoutwiki.org</a></li>
+<li><a href="https://www.petiteguitare.fr/">https://www.petiteguitare.fr/</a></li>
+<li><a href="https://partitions-domaine-public.fr/">https://partitions-domaine-public.fr/</a></li>
+<li>https://fr.sheetmusicdirect.com/</li>
+</ul>
+<!--
+- <https://harmonica12.fr/> (Chromatic harmonica, but the site is down at the moment :-< )
+- <https://www.rhapsody.fr/> (full of errors)
+-->
+
+<h2 id="resources-in-english">Resources in English</h2>
+<h3 id="youtube-en">YouTube (EN)</h3>
+<ul>
+<li><a href="https://www.youtube.com/@JuzzieSmithYoutube">https://www.youtube.com/@JuzzieSmithYoutube</a></li>
+<li><a href="https://www.youtube.com/@Learntheharmonica">https://www.youtube.com/@Learntheharmonica</a></li>
+<li><a href="https://www.youtube.com/@HarpWell">https://www.youtube.com/@HarpWell</a></li>
+<li><a href="https://www.youtube.com/@HowardLevyland">https://www.youtube.com/@HowardLevyland</a></li>
+<li><a href="https://www.youtube.com/@HarmonicaRevolution">https://www.youtube.com/@HarmonicaRevolution</a></li>
+<li><a href="https://www.youtube.com/@Harmonicacom">https://www.youtube.com/@Harmonicacom</a></li>
+<li><a href="https://www.youtube.com/@cyleoharmonica">https://www.youtube.com/@cyleoharmonica</a></li>
+<li><a href="https://www.youtube.com/@indiarasfair">https://www.youtube.com/@indiarasfair</a></li>
+<li><a href="https://www.youtube.com/@AmandaVentura">https://www.youtube.com/@AmandaVentura</a></li>
+<li><a href="https://www.youtube.com/@FilipJersMusic">https://www.youtube.com/@FilipJersMusic</a></li>
+<li><a href="https://www.youtube.com/@del78ful">https://www.youtube.com/@del78ful</a> Great for western music</li>
+<li><a href="https://www.youtube.com/@TomlinHarmonica">https://www.youtube.com/@TomlinHarmonica</a></li>
+<li><a href="https://www.youtube.com/@ianalaxer">https://www.youtube.com/@ianalaxer</a></li>
+<li><a href="https://www.youtube.com/@HarmonicaBluesy">https://www.youtube.com/@HarmonicaBluesy</a></li>
+<li><a href="https://www.youtube.com/@Mr.H-Harmonica">https://www.youtube.com/@Mr.H-Harmonica</a> Beautiful chromatic performances</li>
+</ul>
+<h4 id="beginner-course-by-liam-ward">Beginner course by Liam Ward</h4>
+<ul>
+<li><a href="https://www.youtube.com/playlist?list=PLKONji9dlomQtLpyMM4vT9K1mx_jUNxLp">Full playlist</a></li>
+<li>Videos and summaries<ul>
+<li><a href="https://www.youtube.com/watch?v=Qld7XBdsRyU">Top 5 Tips For Beginner Harmonica Players</a> - The five most important tips for beginner blues harmonica players: learn to breathe, listen to lots of other harmonica players, listen to lots of other instruments, learn a little music theory, be patient</li>
+<li><a href="https://www.youtube.com/watch?v=GmcHnx7d1g0">How to hold the harmonica</a> - How to hold the harmonica</li>
+<li><a href="https://www.youtube.com/watch?v=YkEfzb-3pIM">How to play single notes on the harmonica (C harmonica needed)</a> - Playing single notes</li>
+<li><a href="https://www.youtube.com/watch?v=HBB2ijN4p3g">When the Saints Go Marching In harmonica lesson (Louis Armstrong) on C diatonic blues harmonica</a> - Practice piece: « When the Saints Go Marching In »</li>
+<li><a href="https://www.youtube.com/watch?v=vuajLny-rIE">What brand/key/kind of harmonica should I buy?</a> - Advice on buying a first harmonica</li>
+<li><a href="https://www.youtube.com/watch?v=4hnz9O-0uQ8">How to play 'Oh Susanna' on harmonica (beginner lesson)</a> - Practice piece: « Oh Susanna »</li>
+<li><a href="https://www.youtube.com/watch?v=HgGoPxJljao">How to Play Neil Young's 'Heart of Gold' Harmonica Solos</a> - Practice piece: « Heart of Gold »</li>
+<li><a href="https://www.youtube.com/watch?v=9GuFPgyNKFc">Warning: Harmonica is Hard! (Two Minute Tips #10)</a> - Reality check: learning the harmonica is not easy</li>
+<li><a href="https://www.youtube.com/watch?v=Hs5fHAjJTMU">Glissando / rips on harmonica (Harmonica Q&amp;A Live)</a> - The glissando</li>
+<li><a href="https://www.youtube.com/watch?v=bM50EjhoJqo">2 draw vs. 3 blow on harmonica</a> - Hole 2 draw vs hole 3 blow</li>
+<li><a href="https://www.youtube.com/watch?v=J-YmxK4wm-o">How to play 'Hey Jude' by the Beatles on harmonica</a> - Practice piece: « Hey Jude »</li>
+<li><a href="https://www.youtube.com/watch?v=M6rhk0aFILU">How to play train rhythms on harmonica</a> - Playing the "train" rhythm</li>
+<li><a href="https://www.youtube.com/watch?v=awy-UZIKQpw">'Happy Birthday to You' harmonica lesson: How to play 'Happy Birthday to You' on C harmonica</a> - Practice piece: « Happy Birthday to You »</li>
+<li><a href="https://www.youtube.com/watch?v=SN_TK5p8pRQ">Hand articulation/wah-wah on harmonica (Make your harmonica speak!)</a> - The hand wah-wah effect</li>
+<li><a href="https://www.youtube.com/watch?v=B9ro0V-jnH0">How to play a clean 2 hole draw on harmonica (Two Minute Tips #1)</a> - Playing a clean draw on hole 2</li>
+<li><a href="https://www.youtube.com/watch?v=i5KFE7SXA3A">Perfect your timing! "Why I Love a Metronome" (Two Minute Tips #2)</a> - Using a metronome</li>
+<li><a href="https://www.youtube.com/watch?v=u8S166FhvVQ">Note layout of harmonica (Two Minute Tips #3)</a> - Note layout of the blues harmonica</li>
+<li><a href="https://www.youtube.com/watch?v=lp0wwrurWmY">Good posture for Harmonica Players (Two Minute Tips #5)</a> - Good posture for playing</li>
+<li><a href="https://www.youtube.com/watch?v=dEI1bmmPGbQ">How to Breathe on Harmonica (Two Minute Tips #8)</a> - How to breathe</li>
+<li><a href="https://www.youtube.com/watch?v=mMbyL7ObxcU">Blowin' in the Wind (Saturday Song Study #1)</a> - Practice piece: « Blowin' in the Wind »</li>
+<li><a href="https://www.youtube.com/watch?v=wjPVidTj8fs">What a Wonderful World - Louis Armstrong harmonica lesson (Saturday Song Study #6)</a> - Practice piece: « What a Wonderful World »</li>
+<li><a href="https://www.youtube.com/watch?v=v8XcpyPjRpg">Take Me Home, Country Roads - John Denver harmonica lesson (Saturday Song Study #9)</a> - Practice piece: « Take Me Home, Country Roads »</li>
+<li><a href="https://www.youtube.com/watch?v=pYXMTZwIct0">3 top tips for beginner harmonica (Harmonica Q&amp;A Live)</a> - Three tips for beginners: listen a lot, dare to make mistakes, find a teacher</li>
+<li><a href="https://www.youtube.com/watch?v=UANJ8OZPOP0">Bending for beginners (Harmonica Q&amp;A Live)</a> - Learning to bend, for beginners</li>
+<li><a href="https://www.youtube.com/watch?v=z4z8utmByis">The six harmonica keys you need (Harmonica Q&amp;A Live)</a> - The most common harmonica keys: G A B♭ C D F</li>
+<li><a href="https://www.youtube.com/watch?v=_8VyEkviNxM">Warbles/trills - move head or harp? (Harmonica Q&amp;A Live)</a> - The warble: move your head or the harmonica?</li>
+<li><a href="https://www.youtube.com/watch?v=jIsKAs-66aQ">Holding the harmonica and microphone (Harmonica Q&amp;A Live)</a> - Holding the harmonica with a microphone</li>
+<li><a href="https://www.youtube.com/watch?v=b_F8x0vRlAA">How to clean a harmonica (Harmonica Q&amp;A Live)</a> - How to clean a harmonica</li>
+<li><a href="https://www.youtube.com/watch?v=Ss4Xk5TIhVM">What is a 12 bar blues? (Harmonica Q&amp;A Live)</a> - What a 12-bar blues is (simple question and answer)</li>
+<li><a href="https://www.youtube.com/watch?v=T5s_N_9pfsc">Silent Night</a> - Practice piece: « Silent Night »</li>
+<li><a href="https://www.youtube.com/watch?v=ayZXQSf6fXo">My Girl</a> - Practice piece: « My Girl »</li>
+</ul>
+</li>
+</ul>
+<h3 id="web-en">Web (EN)</h3>
+<ul>
+<li><a href="https://www.free-scores.com">https://www.free-scores.com</a></li>
+<li><a href="https://musescore.com/">https://musescore.com/</a></li>
+<li>https://itsybitsykidsmusic.com/</li>
+<li>https://harptabs.com/</li>
+<li>https://riffspot.com/ More for Guitar, ukulele...</li>
+</ul>
+</div>
+</body>
+</html>

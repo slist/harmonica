@@ -3,6 +3,34 @@
 <head>
 <meta charset="UTF-8">
 <title>Gammes Harmonica</title>
+<link rel="alternate" hreflang="fr" href="index.html">
+<link rel="alternate" hreflang="en" href="index.en.html">
+<script>
+var PAGE_LANG="fr",LANG_URLS={"en": "index.en.html", "fr": "index.html"};
+(function(){
+  var key='harmonica-lang';
+  var pref=null;
+  try{pref=localStorage.getItem(key);}catch(error){}
+  // Sans choix explicite : langue du navigateur (français si "fr", anglais sinon)
+  if(pref!=='fr'&&pref!=='en'){
+    var nav=(navigator.languages&&navigator.languages[0])||navigator.language||'';
+    pref=/^fr/i.test(nav)?'fr':'en';
+  }
+  if(pref!==PAGE_LANG&&LANG_URLS[pref]){
+    location.replace(LANG_URLS[pref]+location.search+location.hash);
+    return;
+  }
+  document.addEventListener('DOMContentLoaded',function(){
+    var selector=document.getElementById('lang-select');
+    if(!selector) return;
+    selector.value=PAGE_LANG;
+    selector.addEventListener('change',function(){
+      try{localStorage.setItem(key,selector.value);}catch(error){}
+      location.href=LANG_URLS[selector.value]+location.hash;
+    });
+  });
+})();
+</script>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -119,6 +147,11 @@ tbody tr:hover{background:var(--row-hover)}
 </head>
 <body>
 <div class="theme-control">
+  <label for="lang-select">Langue</label>
+  <select id="lang-select">
+    <option value="fr">Français</option>
+    <option value="en">English</option>
+  </select>
   <label for="theme-select">Thème</label>
   <select id="theme-select">
     <option value="dark">Sombre</option>
@@ -164,26 +197,26 @@ tbody tr:hover{background:var(--row-hover)}
 </svg>
 <div class="hero-content"><h1>Gammes &amp; Références</h1></div></div>
 <nav>
-  <a href="../">← Partitions</a>
+  <a href="../index.html">← Partitions</a>
 </nav>
 <br>
-<ul><li><a href="all_gammes_diatonique.pdf?v=f9b2541">Toutes les gammes diatoniques (PDF)</a></li>
+<ul><li><a href="all_gammes_diatonique.pdf?v=3c51eda">Toutes les gammes diatoniques (PDF)</a></li>
 </ul><p>12 fiches de gammes</p>
 <table id="data-table">
 <thead><tr><th onclick='sortTable(this)'>Titre</th><th onclick='sortTable(this)' class='col-pdf'>Partition</th><th onclick='sortTable(this)'>MP3</th></tr></thead>
 <tbody>
-<tr><td data-sort='cartographie de l&#x27;harmonica diatonique en do (c)'>Cartographie de l&#x27;harmonica diatonique en Do (C)</td><td class='col-pdf'><a href='gamme-harmo-diato-c_diatonique.html' title='Écouter + partition'>🎵🎼</a></td><td><a href='gamme-harmo-diato-c.mp3?v=f9b2541'>MP3</a></td></tr>
-<tr><td data-sort='cartographie de l&#x27;harmonica diatonique en fa (f)'>Cartographie de l&#x27;harmonica diatonique en Fa (F)</td><td class='col-pdf'><a href='gamme-harmo-diato-f_diatonique.html' title='Écouter + partition'>🎵🎼</a></td><td><a href='gamme-harmo-diato-f.mp3?v=f9b2541'>MP3</a></td></tr>
-<tr><td data-sort='cartographie de l&#x27;harmonica diatonique en la (a)'>Cartographie de l&#x27;harmonica diatonique en La (A)</td><td class='col-pdf'><a href='gamme-harmo-diato-a_diatonique.html' title='Écouter + partition'>🎵🎼</a></td><td><a href='gamme-harmo-diato-a.mp3?v=f9b2541'>MP3</a></td></tr>
-<tr><td data-sort='cartographie de l&#x27;harmonica diatonique en mi (e)'>Cartographie de l&#x27;harmonica diatonique en Mi (E)</td><td class='col-pdf'><a href='gamme-harmo-diato-e_diatonique.html' title='Écouter + partition'>🎵🎼</a></td><td><a href='gamme-harmo-diato-e.mp3?v=f9b2541'>MP3</a></td></tr>
-<tr><td data-sort='cartographie de l&#x27;harmonica diatonique en ré (d)'>Cartographie de l&#x27;harmonica diatonique en Ré (D)</td><td class='col-pdf'><a href='gamme-harmo-diato-d_diatonique.html' title='Écouter + partition'>🎵🎼</a></td><td><a href='gamme-harmo-diato-d.mp3?v=f9b2541'>MP3</a></td></tr>
-<tr><td data-sort='cartographie de l&#x27;harmonica diatonique en si♭ (bb)'>Cartographie de l&#x27;harmonica diatonique en Si♭ (Bb)</td><td class='col-pdf'><a href='gamme-harmo-diato-bb_diatonique.html' title='Écouter + partition'>🎵🎼</a></td><td><a href='gamme-harmo-diato-bb.mp3?v=f9b2541'>MP3</a></td></tr>
-<tr><td data-sort='cartographie de l&#x27;harmonica diatonique en sol (g)'>Cartographie de l&#x27;harmonica diatonique en Sol (G)</td><td class='col-pdf'><a href='gamme-harmo-diato-g_diatonique.html' title='Écouter + partition'>🎵🎼</a></td><td><a href='gamme-harmo-diato-g.mp3?v=f9b2541'>MP3</a></td></tr>
-<tr><td data-sort='gammes blues — harmonica diatonique en do (c)'>Gammes Blues — harmonica diatonique en Do (C)</td><td class='col-pdf'><a href='gamme-blues_diatonique.html' title='Écouter + partition'>🎵🎼</a></td><td><a href='gamme-blues.mp3?v=f9b2541'>MP3</a></td></tr>
-<tr><td data-sort='gammes jazz — harmonica diatonique en do (c)'>Gammes Jazz — harmonica diatonique en Do (C)</td><td class='col-pdf'><a href='gamme-jazz_diatonique.html' title='Écouter + partition'>🎵🎼</a></td><td><a href='gamme-jazz.mp3?v=f9b2541'>MP3</a></td></tr>
-<tr><td data-sort='gammes pentatoniques — harmonica diatonique en do (c)'>Gammes Pentatoniques — harmonica diatonique en Do (C)</td><td class='col-pdf'><a href='gamme-pentatonique_diatonique.html' title='Écouter + partition'>🎵🎼</a></td><td><a href='gamme-pentatonique.mp3?v=f9b2541'>MP3</a></td></tr>
-<tr><td data-sort='rythme charleston — harmonica diatonique en do (c)'>Rythme Charleston — harmonica diatonique en Do (C)</td><td class='col-pdf'><a href='rythme-charleston_diatonique.html' title='Écouter + partition'>🎵🎼</a></td><td><a href='rythme-charleston.mp3?v=f9b2541'>MP3</a></td></tr>
-<tr><td data-sort='rythmique — harmonica diatonique en do (c)'>Rythmique — harmonica diatonique en Do (C)</td><td class='col-pdf'><a href='rythmique_diatonique.html' title='Écouter + partition'>🎵🎼</a></td><td><a href='rythmique.mp3?v=f9b2541'>MP3</a></td></tr>
+<tr><td data-sort='cartographie de l&#x27;harmonica diatonique en do (c)'>Cartographie de l&#x27;harmonica diatonique en Do (C)</td><td class='col-pdf'><a href='gamme-harmo-diato-c_diatonique.html' title='Écouter + partition'>🎵🎼</a></td><td><a href='gamme-harmo-diato-c.mp3?v=3c51eda'>MP3</a></td></tr>
+<tr><td data-sort='cartographie de l&#x27;harmonica diatonique en fa (f)'>Cartographie de l&#x27;harmonica diatonique en Fa (F)</td><td class='col-pdf'><a href='gamme-harmo-diato-f_diatonique.html' title='Écouter + partition'>🎵🎼</a></td><td><a href='gamme-harmo-diato-f.mp3?v=3c51eda'>MP3</a></td></tr>
+<tr><td data-sort='cartographie de l&#x27;harmonica diatonique en la (a)'>Cartographie de l&#x27;harmonica diatonique en La (A)</td><td class='col-pdf'><a href='gamme-harmo-diato-a_diatonique.html' title='Écouter + partition'>🎵🎼</a></td><td><a href='gamme-harmo-diato-a.mp3?v=3c51eda'>MP3</a></td></tr>
+<tr><td data-sort='cartographie de l&#x27;harmonica diatonique en mi (e)'>Cartographie de l&#x27;harmonica diatonique en Mi (E)</td><td class='col-pdf'><a href='gamme-harmo-diato-e_diatonique.html' title='Écouter + partition'>🎵🎼</a></td><td><a href='gamme-harmo-diato-e.mp3?v=3c51eda'>MP3</a></td></tr>
+<tr><td data-sort='cartographie de l&#x27;harmonica diatonique en ré (d)'>Cartographie de l&#x27;harmonica diatonique en Ré (D)</td><td class='col-pdf'><a href='gamme-harmo-diato-d_diatonique.html' title='Écouter + partition'>🎵🎼</a></td><td><a href='gamme-harmo-diato-d.mp3?v=3c51eda'>MP3</a></td></tr>
+<tr><td data-sort='cartographie de l&#x27;harmonica diatonique en si♭ (bb)'>Cartographie de l&#x27;harmonica diatonique en Si♭ (Bb)</td><td class='col-pdf'><a href='gamme-harmo-diato-bb_diatonique.html' title='Écouter + partition'>🎵🎼</a></td><td><a href='gamme-harmo-diato-bb.mp3?v=3c51eda'>MP3</a></td></tr>
+<tr><td data-sort='cartographie de l&#x27;harmonica diatonique en sol (g)'>Cartographie de l&#x27;harmonica diatonique en Sol (G)</td><td class='col-pdf'><a href='gamme-harmo-diato-g_diatonique.html' title='Écouter + partition'>🎵🎼</a></td><td><a href='gamme-harmo-diato-g.mp3?v=3c51eda'>MP3</a></td></tr>
+<tr><td data-sort='gammes blues — harmonica diatonique en do (c)'>Gammes Blues — harmonica diatonique en Do (C)</td><td class='col-pdf'><a href='gamme-blues_diatonique.html' title='Écouter + partition'>🎵🎼</a></td><td><a href='gamme-blues.mp3?v=3c51eda'>MP3</a></td></tr>
+<tr><td data-sort='gammes jazz — harmonica diatonique en do (c)'>Gammes Jazz — harmonica diatonique en Do (C)</td><td class='col-pdf'><a href='gamme-jazz_diatonique.html' title='Écouter + partition'>🎵🎼</a></td><td><a href='gamme-jazz.mp3?v=3c51eda'>MP3</a></td></tr>
+<tr><td data-sort='gammes pentatoniques — harmonica diatonique en do (c)'>Gammes Pentatoniques — harmonica diatonique en Do (C)</td><td class='col-pdf'><a href='gamme-pentatonique_diatonique.html' title='Écouter + partition'>🎵🎼</a></td><td><a href='gamme-pentatonique.mp3?v=3c51eda'>MP3</a></td></tr>
+<tr><td data-sort='rythme charleston — harmonica diatonique en do (c)'>Rythme Charleston — harmonica diatonique en Do (C)</td><td class='col-pdf'><a href='rythme-charleston_diatonique.html' title='Écouter + partition'>🎵🎼</a></td><td><a href='rythme-charleston.mp3?v=3c51eda'>MP3</a></td></tr>
+<tr><td data-sort='rythmique — harmonica diatonique en do (c)'>Rythmique — harmonica diatonique en Do (C)</td><td class='col-pdf'><a href='rythmique_diatonique.html' title='Écouter + partition'>🎵🎼</a></td><td><a href='rythmique.mp3?v=3c51eda'>MP3</a></td></tr>
 
 </tbody>
 </table>

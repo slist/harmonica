@@ -10,6 +10,34 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Public+Sans:wght@400;500;600;700&display=swap">
+<link rel="alternate" hreflang="fr" href="shenandoah_chromatique.html">
+<link rel="alternate" hreflang="en" href="shenandoah_chromatique.en.html">
+<script>
+var PAGE_LANG="fr",LANG_URLS={"en": "shenandoah_chromatique.en.html", "fr": "shenandoah_chromatique.html"};
+(function(){
+  var key='harmonica-lang';
+  var pref=null;
+  try{pref=localStorage.getItem(key);}catch(error){}
+  // Sans choix explicite : langue du navigateur (français si "fr", anglais sinon)
+  if(pref!=='fr'&&pref!=='en'){
+    var nav=(navigator.languages&&navigator.languages[0])||navigator.language||'';
+    pref=/^fr/i.test(nav)?'fr':'en';
+  }
+  if(pref!==PAGE_LANG&&LANG_URLS[pref]){
+    location.replace(LANG_URLS[pref]+location.search+location.hash);
+    return;
+  }
+  document.addEventListener('DOMContentLoaded',function(){
+    var selector=document.getElementById('lang-select');
+    if(!selector) return;
+    selector.value=PAGE_LANG;
+    selector.addEventListener('change',function(){
+      try{localStorage.setItem(key,selector.value);}catch(error){}
+      location.href=LANG_URLS[selector.value]+location.hash;
+    });
+  });
+})();
+</script>
 <style>
 :root{
   color-scheme: dark;
@@ -150,17 +178,22 @@ body{margin:0;font-family:'Public Sans',sans-serif;background:var(--bg);color:va
   </div>
 </div>
     <a class='nav-next' href='streets-of-laredo_chromatique.html' title='Suivant : Streets of Laredo'>▶</a>
-    <div class="theme-control">
-      <label for="theme-select">Thème</label>
-      <select id="theme-select">
-        <option value="dark">Sombre</option>
-        <option value="light">Clair</option>
-      </select>
-    </div>
+<div class="theme-control">
+  <label for="lang-select">Langue</label>
+  <select id="lang-select">
+    <option value="fr">Français</option>
+    <option value="en">English</option>
+  </select>
+  <label for="theme-select">Thème</label>
+  <select id="theme-select">
+    <option value="dark">Sombre</option>
+    <option value="light">Clair</option>
+  </select>
+</div>
   </div>
   <div id="player-bar-media">
     <div id="audio-controls">
-  <audio id='audio-player' controls src='shenandoah.mp3?v=f9b2541'>
+  <audio id='audio-player' controls src='shenandoah.mp3?v=3c51eda'>
     Votre navigateur ne supporte pas la lecture audio.
   </audio>
   <span id="audio-idle-buttons">
@@ -179,7 +212,7 @@ body{margin:0;font-family:'Public Sans',sans-serif;background:var(--bg);color:va
   </div>
 </div>
 
-<div class='pdf-viewer' aria-busy='true' data-src='shenandoah_chromatique.pdf?v=f9b2541' data-src-mobile='mobile/shenandoah_chromatique.pdf?v=f9b2541'><a href='shenandoah_chromatique.pdf?v=f9b2541'>Ouvrir le PDF</a></div>
+<div class='pdf-viewer' aria-busy='true' data-src='shenandoah_chromatique.pdf?v=3c51eda' data-src-mobile='mobile/shenandoah_chromatique.pdf?v=3c51eda'><a href='shenandoah_chromatique.pdf?v=3c51eda'>Ouvrir le PDF</a></div>
 <script>
 // Retour vers la liste d'où l'on vient (index.html ou private.html), pas la page précédente
 (function(){
