@@ -8,6 +8,7 @@ on:
       - '**.py'
       - 'requirements.txt'
       - 'liens_utiles.md'
+      - 'liens_utiles.en.md'
       - 'templates/**'
   pull_request:
     paths:
@@ -16,6 +17,7 @@ on:
       - '**.py'
       - 'requirements.txt'
       - 'liens_utiles.md'
+      - 'liens_utiles.en.md'
       - 'templates/**'
   workflow_dispatch:
 

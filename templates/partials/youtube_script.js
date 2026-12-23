@@ -12,7 +12,7 @@ function ytOnError(){
   var block = document.getElementById('yt-block');
   if(block){
     block.innerHTML =
-      "<a href='https://www.youtube.com/watch?v={{ video_id }}' target='_blank' rel='noopener'>📺 Voir la vidéo sur YouTube</a>";
+      "<a href='https://www.youtube.com/watch?v={{ video_id }}' target='_blank' rel='noopener'>{{ t('yt_fallback') }}</a>";
   }
 }
 function ytPlay(){

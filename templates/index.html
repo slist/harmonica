@@ -2,21 +2,21 @@
 {% block body %}
 {% include "partials/hero.html" %}
 <nav>
-  <a href="gammes/">📖 Gammes &amp; Scales</a>
-  <a href="liens-utiles.html">🔗 Liens utiles</a>
-  <a href="notes-harmonica.html">🎼 Notes des harmonicas</a>
-  <a href="difficulte.html">🎯 Calcul de la difficulté</a>
-  <a href="statistiques.html">📊 Statistiques</a>
+  <a href="{{ gammes_href }}">{{ t('nav_gammes') }}</a>
+  <a href="{{ pages.links }}">{{ t('nav_links') }}</a>
+  <a href="{{ pages.notes }}">{{ t('nav_notes') }}</a>
+  <a href="{{ pages.difficulty }}">{{ t('nav_difficulty') }}</a>
+  <a href="{{ pages.stats }}">{{ t('nav_stats') }}</a>
 </nav>
 <br>
 <p>
-  {{ songs_count }} partitions · {{ free_count }} libres de droits · {{ locked_count }} sous droits
-  <a href="difficulte.html" title="{{ difficulty_help }}" style="margin-left:.5em;text-decoration:none">ℹ️</a>
+  {{ t('counts', n=songs_count, free=free_count, locked=locked_count) }}
+  <a href="{{ pages.difficulty }}" title="{{ difficulty_help }}" style="margin-left:.5em;text-decoration:none">ℹ️</a>
 </p>
 <div class="category-filter">
-  <label for="category-filter">Filtrer par catégorie</label>
+  <label for="category-filter">{{ t('filter_category') }}</label>
   <select id="category-filter">
-    <option value="">Toutes les catégories</option>
+    <option value="">{{ t('all_categories') }}</option>
   </select>
 </div>
 <table id="data-table">
@@ -31,6 +31,6 @@
 try{sessionStorage.setItem("lastList",location.pathname.endsWith("/")?location.pathname+"index.html":location.pathname);}catch(e){}
 </script>
 <p style="margin-top:2em;text-align:right;font-size:0.8em">
-  <a href="private.html" style="color:var(--muted);text-decoration:none" title="Accès complet">🔒</a>
+  <a href="{{ pages.private }}" style="color:var(--muted);text-decoration:none" title="{{ t('full_access') }}">🔒</a>
 </p>
 {% endblock %}

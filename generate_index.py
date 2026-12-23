@@ -22,6 +22,7 @@ from harmonica_compat import (
     fmt_counts,
     fmt_key,
 )
+from i18n import LANGS, fmt_num, lang_urls, page_name, t
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 logger = logging.getLogger(__name__)
@@ -36,7 +37,19 @@ _jinja_env = Environment(
 )
 
 
-def render(template_name: str, **context) -> str:
+def render(template_name: str, lang: str = "fr", page: str = "index.html", **context) -> str:
+    """Render a template in `lang`. `page` is the file name (without language suffix) of the
+    page being written, used to link to its other-language versions."""
+    context.setdefault("t", lambda key, **fmt: t(key, lang, **fmt))
+    context.setdefault("lang", lang)
+    context.setdefault("lang_urls", lang_urls(page))
+    context.setdefault("pages", {
+        name: page_name(f"{name_}.html", lang) for name, name_ in (
+            ("index", "index"), ("private", "private"), ("links", "liens-utiles"),
+            ("notes", "notes-harmonica"), ("difficulty", "difficulte"), ("stats", "statistiques"),
+        )
+    })
+    context.setdefault("gammes_href", "gammes/" + page_name("index.html", lang))
     return _jinja_env.get_template(template_name).render(**context)
 
 
@@ -57,6 +70,12 @@ COUNTRY_NAMES: dict[str, str] = {
     'ar': 'Argentine', 'at': 'Autriche', 'ca': 'Canada', 'de': 'Allemagne', 'fr': 'France',
     'gb': 'Royaume-Uni', 'ie': 'Irlande', 'it': 'Italie', 'jp': 'Japon', 'mx': 'Mexique',
     'ru': 'Russie', 'us': 'États-Unis', 'en': 'Angleterre',
+}
+
+COUNTRY_NAMES_EN: dict[str, str] = {
+    'ar': 'Argentina', 'at': 'Austria', 'ca': 'Canada', 'de': 'Germany', 'fr': 'France',
+    'gb': 'United Kingdom', 'ie': 'Ireland', 'it': 'Italy', 'jp': 'Japan', 'mx': 'Mexico',
+    'ru': 'Russia', 'us': 'United States', 'en': 'England',
 }
 
 OUTPUT_DIR     = "output"
@@ -163,21 +182,20 @@ def copyright_icon(status: str) -> str:
     }.get(status, "⚠️")
 
 
-def copyright_cell(status: str, composer: str) -> str:
+def copyright_cell(status: str, composer: str, lang: str = "fr") -> str:
     icon = copyright_icon(status)
     if status in ("public-domain", "public domain"):
-        tooltip = "Domaine public — libre de droits"
+        tooltip = t("copy_free", lang)
     elif status == "unknown":
-        tooltip = "Statut inconnu"
+        tooltip = t("copy_unknown", lang)
     elif status == "forbidden":
-        tooltip = "Reproduction interdite"
+        tooltip = t("copy_forbidden", lang)
     else:
         m = re.search(r'\((?:\d{4})\s*[–\-]\s*(\d{4})\)', composer)
         if m:
-            free_year = int(m.group(1)) + 71
-            tooltip = f"Sous droits — libre à partir du 1er janvier {free_year} (70 ans après la mort de l'auteur)"
+            tooltip = t("copy_free_from", lang, year=int(m.group(1)) + 71)
         else:
-            tooltip = "Sous droits — libre 70 ans après la mort de l'auteur"
+            tooltip = t("copy_locked", lang)
     return f"<td class='badge' data-sort='{escape(status)}' title='{escape(tooltip)}'>{icon}</td>"
 
 
@@ -185,6 +203,11 @@ LANG_NAMES = {
     "fr": "Français", "en": "Anglais", "de": "Allemand", "es": "Espagnol",
     "it": "Italien", "pt": "Portugais", "nl": "Néerlandais", "pl": "Polonais",
     "ru": "Russe", "sv": "Suédois", "da": "Danois", "no": "Norvégien",
+}
+LANG_NAMES_EN = {
+    "fr": "French", "en": "English", "de": "German", "es": "Spanish",
+    "it": "Italian", "pt": "Portuguese", "nl": "Dutch", "pl": "Polish",
+    "ru": "Russian", "sv": "Swedish", "da": "Danish", "no": "Norwegian",
 }
 
 
@@ -210,6 +233,17 @@ def key_to_french(key: str) -> str:
         "re": "Ré", "reb": "Ré♭", "red": "Ré♯",
     }
     return mapping.get(key.strip().lower(), key.capitalize())
+
+
+_FR_NOTE_TO_EN = {"Do": "C", "Ré": "D", "Mi": "E", "Fa": "F", "Sol": "G", "La": "A", "Si": "B"}
+
+
+def key_label(french_key: str, lang: str) -> str:
+    """Display name of a key given in French solfège ("Ré♭" -> "D♭" in English)."""
+    if lang == "fr":
+        return french_key
+    m = re.match(r"(Do|Ré|Mi|Fa|Sol|La|Si)(.*)$", french_key)
+    return _FR_NOTE_TO_EN[m.group(1)] + m.group(2) if m else french_key
 
 
 # --------- File collection ---------
@@ -329,13 +363,13 @@ def _youtube_video_id(url: str) -> str:
 _SPEED_OPTIONS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2]
 
 
-def _speed_select_html(onchange_js: str) -> str:
+def _speed_select_html(onchange_js: str, lang: str = "fr") -> str:
     """Shared 0.25x-2x playback-speed <select>, used by both the MP3 and YouTube controls."""
     opts = "".join(
         f'<option value="{v}"{" selected" if v == 1 else ""}>{v}×</option>'
         for v in _SPEED_OPTIONS
     )
-    return f'<select onchange="{onchange_js}" title="Vitesse de lecture">{opts}</select>'
+    return f'<select onchange="{onchange_js}" title="{escape(t("tip_speed", lang))}">{opts}</select>'
 
 
 def _nav_link_html(direction: str, href: str, title: str) -> str:
@@ -352,51 +386,57 @@ def _player_page_html(
     title: str, mp3_file: str, pdf_files: list[str], back_href: str, youtube_id: str = "",
     prev_href: str = "", prev_title: str = "", next_href: str = "", next_title: str = "",
     compat_html: str = "", pdfjs_base: str = "pdfjs", mobile_files: list[str] | None = None,
+    lang: str = "fr", page: str = "index.html",
 ) -> str:
     prev_btn = _nav_link_html("prev", prev_href, prev_title)
     next_btn = _nav_link_html("next", next_href, next_title)
+    def tip(key: str) -> str:
+        return escape(t(key, lang))
+
     if mp3_file:
         audio_html = f"""\
 <div id="audio-controls">
   <audio id='audio-player' controls src='{escape(_cache_bust(mp3_file))}'>
-    Votre navigateur ne supporte pas la lecture audio.
+    {escape(t("no_audio_support", lang))}
   </audio>
   <span id="audio-idle-buttons">
-    <button class="play-btn" onclick="audioPlay()" title="Démarrer depuis le début">▶ Play</button>
+    <button class="play-btn" onclick="audioPlay()" title="{tip("tip_play")}">▶ Play</button>
     <button class="play-btn" id="audio-play-delay" onclick="audioPlayDelayed()"
-            title="Démarrer depuis le début après un compte à rebours de 3 secondes">▶ Play in 3s</button>
+            title="{tip("tip_play_delay")}">▶ Play in 3s</button>
   </span>
   <span id="audio-playing-buttons" hidden>
-    <button class="play-btn" id="audio-pause-btn" onclick="audioPause()" title="Mettre en pause / reprendre">⏸ Pause</button>
-    <button class="play-btn" onclick="audioStop()" title="Arrêter et revenir au début">⏹ Stop</button>
+    <button class="play-btn" id="audio-pause-btn" onclick="audioPause()" title="{tip("tip_pause")}">⏸ Pause</button>
+    <button class="play-btn" onclick="audioStop()" title="{tip("tip_stop")}">⏹ Stop</button>
     <button class="play-btn" id="audio-restart-delay" onclick="audioRestartDelayed()"
-            title="Arrêter puis redémarrer après un compte à rebours de 3 secondes">↻ Restart in 3s</button>
+            title="{tip("tip_restart_delay")}">↻ Restart in 3s</button>
   </span>
-  {_speed_select_html("audioSetSpeed(this.value)")}
+  {_speed_select_html("audioSetSpeed(this.value)", lang)}
 </div>"""
-        audio_script = f"<script>\n{render('partials/audio.js')}</script>"
+        audio_script = f"<script>\n{render('partials/audio.js', lang=lang)}</script>"
     else:
-        audio_html = "<span id='no-audio'>Pas d'enregistrement audio disponible</span>"
+        audio_html = f"<span id='no-audio'>{tip('no_audio')}</span>"
         audio_script = ""
     if youtube_id:
-        yt_toggle = render("partials/youtube_toggle.html").rstrip("\n")
+        yt_toggle = render("partials/youtube_toggle.html", lang=lang).rstrip("\n")
         yt_html = render(
             "partials/youtube_block.html",
+            lang=lang,
             video_id=youtube_id,
-            speed_select=_speed_select_html("ytSetSpeed(this.value)"),
+            speed_select=_speed_select_html("ytSetSpeed(this.value)", lang),
         ).rstrip("\n")
-        yt_script = render("partials/youtube_script.js", video_id=youtube_id).rstrip("\n")
+        yt_script = render("partials/youtube_script.js", lang=lang, video_id=youtube_id).rstrip("\n")
     else:
         yt_toggle = yt_html = yt_script = ""
     mobile_files = mobile_files or [""] * len(pdf_files)
     pdf_html = "".join(
         f"<div class='pdf-viewer' aria-busy='true' data-src='{escape(_cache_bust(f))}'"
         + (f" data-src-mobile='{escape(_cache_bust(m))}'" if m else "")
-        + f"><a href='{escape(_cache_bust(f))}'>Ouvrir le PDF</a></div>"
+        + f"><a href='{escape(_cache_bust(f))}'>{tip("open_pdf")}</a></div>"
         for f, m in zip(pdf_files, mobile_files)
     )
     return render(
         "player.html",
+        lang=lang, page=page,
         title=title,
         back_href=back_href,
         prev_btn=prev_btn, next_btn=next_btn,
@@ -410,16 +450,17 @@ def _write_player_page(
     output_dir: str, base: str, tuning: str, title: str,
     pdf_files: list[str], mp3_files: list[str], back_href: str, prefix: str = "",
     youtube_url: str = "", prev_song: dict | None = None, next_song: dict | None = None,
-    compat_html: str = "",
+    compat_html: str = "", lang: str = "fr",
 ) -> str:
     """Write a standalone page combining the sheet music PDF with a sticky audio player."""
-    fname = f"{base}_{tuning}.html"
+    page = f"{base}_{tuning}.html"
+    fname = page_name(page, lang)
     mp3_file = prefix + mp3_files[0] if mp3_files else ""
 
     def _neighbor(song: dict | None) -> tuple[str, str]:
         if not song:
             return "", ""
-        return f"{prefix}{song['base']}_{tuning}.html", song['title'] or song['base']
+        return page_name(f"{prefix}{song['base']}_{tuning}.html", lang), song['title'] or song['base']
 
     prev_href, prev_title = _neighbor(prev_song)
     next_href, next_title = _neighbor(next_song)
@@ -434,9 +475,9 @@ def _write_player_page(
         pdf_files=[prefix + f for f in pdf_files],
         back_href=back_href,
         youtube_id=_youtube_video_id(youtube_url),
-        prev_href=prev_href, prev_title=f"Précédent : {prev_title}" if prev_title else "",
-        next_href=next_href, next_title=f"Suivant : {next_title}" if next_title else "",
-        compat_html=compat_html, mobile_files=mobile_files,
+        prev_href=prev_href, prev_title=t("prev", lang, title=prev_title) if prev_title else "",
+        next_href=next_href, next_title=t("next", lang, title=next_title) if next_title else "",
+        compat_html=compat_html, mobile_files=mobile_files, lang=lang, page=page,
         pdfjs_base=os.path.relpath(os.path.join(OUTPUT_DIR, PDFJS_DIR), output_dir).replace(os.sep, "/"),
     )
     with open(os.path.join(output_dir, fname), "w", encoding="utf-8") as fh:
@@ -444,67 +485,67 @@ def _write_player_page(
     return fname
 
 
-def _transposed_cell(r: dict, base: str, title: str) -> str:
+def _transposed_cell(r: dict, base: str, title: str, lang: str = "fr") -> str:
     """Cellule « Partition transposée » : lien vers la page de la variante si elle existe."""
     if r["is_file"]:
-        return "tablature ci-dessous"
-    shift = f"{r['shift']:+d} ½ ton".replace("-", "−")
+        return t("compat_below", lang)
+    shift = t("compat_half_tone", lang, shift=f"{r['shift']:+d}").replace("-", "−")
     key_dir = r["harmonica"].replace("#", "sharp")
     folder = os.path.join(OUTPUT_DIR, TRANSPOSED_DIR, key_dir)
     pdfs = collect_outputs(base, folder)["diat"] if base else []
     if not pdfs:
         return shift
     page = _write_player_page(
-        folder, base, "diatonique", f"{title} — harmonica en {r['harmonica']}",
-        pdfs, [], "../../index.html",
+        folder, base, "diatonique", t("compat_title", lang, title=title, harp=r["harmonica"]),
+        pdfs, [], "../../" + page_name("index.html", lang), lang=lang,
     )
     href = escape(f"{TRANSPOSED_DIR}/{key_dir}/{page}")
-    return f"<a href='{href}' title='Même tablature, partition transposée'>partition en {escape(r['harmonica'])}</a> ({shift})"
+    return (f"<a href='{href}' title='{escape(t('compat_link_tip', lang))}'>"
+            f"{escape(t('compat_link', lang, harp=r['harmonica']))}</a> ({shift})")
 
 
-def compat_html_for(compat: dict | None, base: str = "", title: str = "") -> str:
+def compat_html_for(compat: dict | None, base: str = "", title: str = "", lang: str = "fr") -> str:
     """Bloc repliable « Jouer sur un autre harmonica » de la page joueur diatonique."""
     if not compat:
         return ""
 
     own = next(r for r in compat["rows"] if r["is_file"])
     if own["alterations"]:
-        alt_txt = f"Elle demande {own['alterations']} altération(s) : {fmt_counts(own['counts'])}."
+        alt_txt = t("compat_alterations", lang, n=own['alterations'], detail=fmt_counts(own['counts'], lang))
     else:
-        alt_txt = "Elle ne demande aucune altération (bend, overblow, overdraw)."
+        alt_txt = t("compat_no_alterations", lang)
 
     rows = ""
     for r in sorted(compat["rows"], key=lambda r: HARP_ORDER.index(r["harmonica"])):
         rows += (
             f"<tr class='{'current' if r['is_file'] else ''}'>"
-            f"<td>{escape(r['harmonica'])}</td><td>{_transposed_cell(r, base, title)}</td></tr>\n"
+            f"<td>{escape(r['harmonica'])}</td><td>{_transposed_cell(r, base, title, lang)}</td></tr>\n"
         )
     tonic = compat["tonic"]
     tonic_txt = ""
     if tonic:
-        tonic_txt = f" Tonalité du morceau : {fmt_key(tonic[0])} {'majeur' if tonic[1] == 'major' else 'mineur'}."
-    return render(
-        "partials/compat.html", rows=rows, file_key=compat["file_key"],
-        tonic_txt=tonic_txt, alt_txt=alt_txt,
-    ).rstrip("\n")
+        mode = t("major" if tonic[1] == "major" else "minor", lang)
+        tonic_txt = t("compat_tonic", lang, harp=fmt_key(tonic[0]), mode=mode)
+    intro = t("compat_intro", lang, harp=escape(compat["file_key"]), tonic=escape(tonic_txt), alt=escape(alt_txt))
+    return render("partials/compat.html", lang=lang, rows=rows, intro=intro).rstrip("\n")
 
 
 def _pdf_cell(
     files: list[str], mp3_files: list[str], output_dir: str, base: str, tuning: str,
     title: str, back_href: str, prefix: str = "", youtube_url: str = "",
     prev_song: dict | None = None, next_song: dict | None = None, harmonica_keys: str = "",
-    compat_html: str = "",
+    compat_html: str = "", lang: str = "fr",
 ) -> str:
     if not files:
         return "<span class='hidden'>—</span>"
     fname = _write_player_page(
         output_dir, base, tuning, title, files, mp3_files, back_href, prefix, youtube_url,
-        prev_song, next_song, compat_html,
+        prev_song, next_song, compat_html, lang,
     )
     href = escape(prefix + fname)
     if harmonica_keys:
-        return f"<a class='harmo-key' href='{href}' title='Écouter + partition — harmonica {escape(harmonica_keys)}'>{escape(harmonica_keys)}</a>"
-    return f"<a href='{href}' title='Écouter + partition'>🎵🎼</a>"
+        return f"<a class='harmo-key' href='{href}' title='{escape(t("tip_listen_score_key", lang, harp=harmonica_keys))}'>{escape(harmonica_keys)}</a>"
+    return f"<a href='{href}' title='{escape(t("tip_listen_score", lang))}'>🎵🎼</a>"
 
 
 def _table_header(cols: list[tuple]) -> str:
@@ -536,24 +577,27 @@ def _build_nav_maps(songs: list[dict]) -> dict[str, dict[str, tuple]]:
     return maps
 
 
-def _added_cell(iso_date: str) -> str:
+def _added_cell(iso_date: str, lang: str = "fr") -> str:
     if not iso_date:
         return "<td data-sort='0'>—</td>"
     y, m, d = iso_date.split("-")
     key = int(y + m + d)
-    return f"<td data-sort='{key}'>{d}/{m}/{y}</td>"
+    shown = f"{d}/{m}/{y}" if lang == "fr" else iso_date
+    return f"<td data-sort='{key}'>{shown}</td>"
 
 
-def _song_row(meta: dict, public_only: bool, pdf_prefix: str = "", nav_maps: dict | None = None) -> str:
+def _song_row(meta: dict, public_only: bool, pdf_prefix: str = "", nav_maps: dict | None = None,
+              lang: str = "fr") -> str:
     base      = meta['base']
     status    = meta['copyrightStatus']
     lyrics    = meta['lyricsLang']
-    key       = key_to_french(meta['key'])
+    key_fr    = key_to_french(meta['key'])
+    key       = key_label(key_fr, lang)
     composer  = meta['composer']
     title     = meta['title'] or base
     nat        = meta['composerNationality'].lower()
     flag_emoji = COUNTRY_FLAGS.get(nat, '')
-    country    = COUNTRY_NAMES.get(nat, '')
+    country    = (COUNTRY_NAMES_EN if lang == 'en' else COUNTRY_NAMES).get(nat, '')
     flag       = flag_emoji
     diff       = meta['difficulty']
     youtube    = meta.get('youtube', '')
@@ -566,7 +610,7 @@ def _song_row(meta: dict, public_only: bool, pdf_prefix: str = "", nav_maps: dic
     composer_cell = f"{flag} {escape(composer)}".strip() if composer else flag
     key_num = {
         'do': 0, 'ré': 2, 'mi': 4, 'fa': 5, 'sol': 7, 'la': 9, 'si': 11,
-    }.get(key.lower().split('♭')[0].split('♯')[0], 0)
+    }.get(key_fr.lower().split('♭')[0].split('♯')[0], 0)
 
     is_free = status in ("public-domain", "public domain")
     show_links = is_free or not public_only
@@ -583,35 +627,34 @@ def _song_row(meta: dict, public_only: bool, pdf_prefix: str = "", nav_maps: dic
     row += f"<td data-sort='{escape(composer.lower())}'{composer_title}>{composer_cell}</td>"
     row += f"<td data-sort='{key_num}'>{escape(key)}</td>"
     if show_links:
-        row += f"<td class='col-pdf'>{_pdf_cell(diat, mp3s, OUTPUT_DIR, base, 'diatonique', title, 'index.html', pdf_prefix, youtube, diat_prev, diat_next, diat_keys, compat_html_for(meta.get('compat'), base, title))}</td>"
-        row += difficulty_cell(diff)
-        row += f"<td class='col-pdf'>{_pdf_cell(chro, mp3s, OUTPUT_DIR, base, 'chromatique', title, 'index.html', pdf_prefix, youtube, chro_prev, chro_next)}</td>"
+        row += f"<td class='col-pdf'>{_pdf_cell(diat, mp3s, OUTPUT_DIR, base, 'diatonique', title, page_name('index.html', lang), pdf_prefix, youtube, diat_prev, diat_next, diat_keys, compat_html_for(meta.get('compat'), base, title, lang), lang)}</td>"
+        row += difficulty_cell(diff, lang)
+        row += f"<td class='col-pdf'>{_pdf_cell(chro, mp3s, OUTPUT_DIR, base, 'chromatique', title, page_name('index.html', lang), pdf_prefix, youtube, chro_prev, chro_next, lang=lang)}</td>"
     else:
         row += "<td class='hidden col-pdf'>—</td>"
-        row += difficulty_cell(diff)
+        row += difficulty_cell(diff, lang)
         row += "<td class='hidden col-pdf'>—</td>"
-    lyrics_names = ", ".join(LANG_NAMES.get(l, l) for l in lyrics)
+    lyrics_names = ", ".join((LANG_NAMES_EN if lang == "en" else LANG_NAMES).get(l, l) for l in lyrics)
     lyrics_title = f" title='{escape(lyrics_names)}'" if lyrics_names else ""
     row += f"<td class='badge'{lyrics_title}>{lyrics_icon(lyrics)}</td>"
-    row += copyright_cell(status, composer)
-    row += _added_cell(meta.get('addedDate', ''))
+    row += copyright_cell(status, composer, lang)
+    row += _added_cell(meta.get('addedDate', ''), lang)
     row += "</tr>\n"
     return row
 
 
 # --------- Page generators ---------
 
-_TABLE_COLS = [
-    ("Œuvre", ""), ("Catégorie", ""), ("Compositeur", ""), ("Clé", ""),
-    ("Diatonique", "col-pdf"), ("Difficulté 🎵", ""),
-    ("Chromatique", "col-pdf"),
-    ("Paroles", ""), ("Droits", ""), ("Ajouté", "sort-desc-first sort-desc"),
+_TABLE_COLS = [  # (translation key, css class)
+    ("col_title", ""), ("col_category", ""), ("col_composer", ""), ("col_key", ""),
+    ("col_diatonic", "col-pdf"), ("col_difficulty", ""),
+    ("col_chromatic", "col-pdf"),
+    ("col_lyrics", ""), ("col_rights", ""), ("col_added", "sort-desc-first sort-desc"),
 ]
 
-_DIFFICULTY_HELP = (
-    "🟢 facile · 🟡 moyen · 🔴 difficile — "
-    "↕ bends · ⊕ overblows · ⊗ overdraws · ↔ grands écarts · ▲ aigus — vitesse"
-)
+
+def _translated_cols(cols: list[tuple[str, str]], lang: str) -> list[tuple[str, str]]:
+    return [(t(key, lang), cls) for key, cls in cols]
 
 
 def generate_index_html(songs: list[dict]) -> None:
@@ -619,20 +662,23 @@ def generate_index_html(songs: list[dict]) -> None:
     locked = [s for s in songs if s['copyrightStatus'] not in ("public-domain", "public domain")]
 
     nav_maps = _build_nav_maps(songs)
-    thead = _table_header(_TABLE_COLS)
-    rows  = "".join(_song_row(s, public_only=True, nav_maps=nav_maps) for s in _newest_first(songs))
-
-    html = render(
-        "index.html",
-        title="Partitions Harmonica",
-        title_html="<h1>Partitions Harmonica</h1>",
-        songs_count=len(songs), free_count=len(free), locked_count=len(locked),
-        difficulty_help=_DIFFICULTY_HELP,
-        thead=thead, rows=rows,
-    )
-    out = os.path.join(OUTPUT_DIR, "index.html")
-    with open(out, "w", encoding="utf-8") as f:
-        f.write(html)
+    for lang in LANGS:
+        thead = _table_header(_translated_cols(_TABLE_COLS, lang))
+        rows  = "".join(
+            _song_row(s, public_only=True, nav_maps=nav_maps, lang=lang) for s in _newest_first(songs)
+        )
+        title = t("site_title", lang)
+        html = render(
+            "index.html", lang=lang, page="index.html",
+            title=title,
+            title_html=f"<h1>{escape(title)}</h1>",
+            songs_count=len(songs), free_count=len(free), locked_count=len(locked),
+            difficulty_help=t("difficulty_help", lang),
+            thead=thead, rows=rows,
+        )
+        out = os.path.join(OUTPUT_DIR, page_name("index.html", lang))
+        with open(out, "w", encoding="utf-8") as f:
+            f.write(html)
     logger.info(f"✓ index.html généré ({len(songs)} partitions, {len(free)} libres)")
 
 
@@ -640,83 +686,72 @@ def generate_gammes_html(gammes: list[dict]) -> None:
     gammes_out = os.path.join(OUTPUT_DIR, "gammes")
     os.makedirs(gammes_out, exist_ok=True)
 
-    cols = [("Titre", ""), ("Partition", "col-pdf"), ("MP3", "")]
-    thead = _table_header(cols)
+    for lang in LANGS:
+        thead = _table_header([(t("col_gamme_title", lang), ""), (t("col_score", lang), "col-pdf"), ("MP3", "")])
 
-    rows = ""
-    for g in gammes:
-        title = g['title'] or g['base']
-        # each gamme is written for one instrument only (header `instrument`)
-        chromatic = 'chromatique' in g.get('instrument', '').lower()
-        tuning, files = ('chromatique', g['outputs']['chro']) if chromatic else ('diatonique', g['outputs']['diat'])
-        mp3s = g['outputs']['mp3s']
-        rows += "<tr>"
-        rows += f"<td data-sort='{escape(title.lower())}'>{escape(title)}</td>"
-        rows += f"<td class='col-pdf'>{_pdf_cell(files, mp3s, gammes_out, g['base'], tuning, title, 'index.html')}</td>"
-        rows += f"<td>{_mp3_link(mp3s)}</td>"
-        rows += "</tr>\n"
+        rows = ""
+        for g in gammes:
+            title = g['title'] or g['base']
+            # each gamme is written for one instrument only (header `instrument`)
+            chromatic = 'chromatique' in g.get('instrument', '').lower()
+            tuning, files = ('chromatique', g['outputs']['chro']) if chromatic else ('diatonique', g['outputs']['diat'])
+            mp3s = g['outputs']['mp3s']
+            rows += "<tr>"
+            rows += f"<td data-sort='{escape(title.lower())}'>{escape(title)}</td>"
+            rows += f"<td class='col-pdf'>{_pdf_cell(files, mp3s, gammes_out, g['base'], tuning, title, page_name('index.html', lang), lang=lang)}</td>"
+            rows += f"<td>{_mp3_link(mp3s)}</td>"
+            rows += "</tr>\n"
 
-    # links to merged gamme PDFs (if they exist)
-    merged_links = ""
-    for fname, label in [
-        ("all_gammes_diatonique.pdf", "Toutes les gammes diatoniques (PDF)"),
-        ("all_gammes_chromatique.pdf", "Toutes les gammes chromatiques (PDF)"),
-    ]:
-        if os.path.exists(os.path.join(gammes_out, fname)):
-            merged_links += f'<li><a href="{escape(_cache_bust(fname))}">{escape(label)}</a></li>\n'
+        # links to merged gamme PDFs (if they exist)
+        merged_links = ""
+        for fname, label_key in [
+            ("all_gammes_diatonique.pdf", "all_gammes_diatonic"),
+            ("all_gammes_chromatique.pdf", "all_gammes_chromatic"),
+        ]:
+            if os.path.exists(os.path.join(gammes_out, fname)):
+                merged_links += f'<li><a href="{escape(_cache_bust(fname))}">{escape(t(label_key, lang))}</a></li>\n'
 
-    html = render(
-        "gammes.html",
-        title="Gammes Harmonica",
-        title_html="<h1>Gammes &amp; Références</h1>",
-        merged_links=merged_links,
-        gammes_count=len(gammes),
-        thead=thead, rows=rows,
-    )
-    out = os.path.join(gammes_out, "index.html")
-    with open(out, "w", encoding="utf-8") as f:
-        f.write(html)
+        html = render(
+            "gammes.html", lang=lang, page="index.html",
+            title=t("gammes_title", lang),
+            title_html=f"<h1>{escape(t('gammes_h1', lang))}</h1>",
+            merged_links=merged_links,
+            gammes_count=len(gammes),
+            thead=thead, rows=rows,
+        )
+        out = os.path.join(gammes_out, page_name("index.html", lang))
+        with open(out, "w", encoding="utf-8") as f:
+            f.write(html)
     logger.info(f"✓ gammes/index.html généré ({len(gammes)} gammes)")
 
 
 def generate_private_html(songs: list[dict], sha256_hash: str) -> None:
     nav_maps = _build_nav_maps(songs)
-    thead = _table_header(_TABLE_COLS)
-    rows  = "".join(_song_row(s, public_only=False, nav_maps=nav_maps) for s in _newest_first(songs))
-
-    html = render(
-        "private.html",
-        title="Partitions — Accès privé",
-        title_html="<h1>Partitions Harmonica — Accès complet</h1>",
-        sha256_hash=sha256_hash,
-        songs_count=len(songs),
-        thead=thead, rows=rows,
-        all_diatonique_href=_cache_bust("all_diatonique.pdf"),
-        all_chromatique_href=_cache_bust("all_chromatique.pdf"),
-        all_partition_href=_cache_bust("all_partition.pdf"),
-        all_suzuki5_href=_cache_bust("all_suzuki5.pdf"),
-    )
-    out = os.path.join(OUTPUT_DIR, "private.html")
-    with open(out, "w", encoding="utf-8") as f:
-        f.write(html)
+    for lang in LANGS:
+        thead = _table_header(_translated_cols(_TABLE_COLS, lang))
+        rows  = "".join(
+            _song_row(s, public_only=False, nav_maps=nav_maps, lang=lang) for s in _newest_first(songs)
+        )
+        html = render(
+            "private.html", lang=lang, page="private.html",
+            title=t("private_page_title", lang),
+            title_html=f"<h1>{escape(t('private_h1', lang))}</h1>",
+            sha256_hash=sha256_hash,
+            songs_count=len(songs),
+            thead=thead, rows=rows,
+            all_diatonique_href=_cache_bust("all_diatonique.pdf"),
+            all_chromatique_href=_cache_bust("all_chromatique.pdf"),
+            all_partition_href=_cache_bust("all_partition.pdf"),
+            all_suzuki5_href=_cache_bust("all_suzuki5.pdf"),
+        )
+        out = os.path.join(OUTPUT_DIR, page_name("private.html", lang))
+        with open(out, "w", encoding="utf-8") as f:
+            f.write(html)
     logger.info(f"✓ private.html généré ({len(songs)} partitions, hash={sha256_hash[:8]}…)")
 
 
 def generate_liens_utiles_html(md_path: str = LIENS_UTILES_MD) -> None:
-    """Convert liens_utiles.md to a standalone HTML page in the output dir."""
-    if not os.path.exists(md_path):
-        logger.warning(f"⚠️  Fichier '{md_path}' introuvable")
-        return
-
-    with open(md_path, encoding="utf-8") as f:
-        text = f.read()
-    body = markdown.markdown(
-        text,
-        extensions=["toc"],
-        extension_configs={"toc": {"slugify": slugify_unicode}},
-        tab_length=2,
-    )
-
+    """Convert liens_utiles.md (and its translations) to standalone HTML pages in the output dir."""
     extra_style = """\
 .content{background:var(--surface);padding:1.5em 2em;border:1px solid var(--border);
          border-radius:4px;max-width:900px}
@@ -724,33 +759,39 @@ def generate_liens_utiles_html(md_path: str = LIENS_UTILES_MD) -> None:
 .content ul{padding-left:1.4em}
 .content a{color:var(--accent)}"""
 
-    html = render(
-        "content_page.html",
-        title="Liens utiles",
-        extra_style=extra_style,
-        content=body,
-    )
-    out = os.path.join(OUTPUT_DIR, "liens-utiles.html")
-    with open(out, "w", encoding="utf-8") as f:
-        f.write(html)
+    for lang in LANGS:
+        path = page_name(md_path, lang)  # liens_utiles.md / liens_utiles.en.md
+        if not os.path.exists(path):
+            logger.warning(f"⚠️  Fichier '{path}' introuvable")
+            continue
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        body = markdown.markdown(
+            text,
+            extensions=["toc"],
+            extension_configs={"toc": {"slugify": slugify_unicode}},
+            tab_length=2,
+        )
+        html = render(
+            "content_page.html", lang=lang, page="liens-utiles.html",
+            title=t("nav_links", lang).split(" ", 1)[1],
+            extra_style=extra_style,
+            content=body,
+        )
+        out = os.path.join(OUTPUT_DIR, page_name("liens-utiles.html", lang))
+        with open(out, "w", encoding="utf-8") as f:
+            f.write(html)
     logger.info("✓ liens-utiles.html généré")
 
 
-def _fr_num(x: float) -> str:
-    """Format a number the French way (0.5 -> '0,5', 3.0 -> '3')."""
-    return f"{x:g}".replace(".", ",")
-
-
-def _mn(x: float) -> str:
-    return f"<mn>{_fr_num(x)}</mn>"
-
-
 def copy_notes_page() -> None:
-    """Copy the pre-built static notes page (see notes_page.py) into the output dir."""
-    if not os.path.isfile(NOTES_PAGE):
-        logger.warning(f"⚠️  {NOTES_PAGE} introuvable (lancer python notes_page.py)")
-        return
-    shutil.copyfile(NOTES_PAGE, os.path.join(OUTPUT_DIR, "notes-harmonica.html"))
+    """Copy the pre-built static notes pages (see notes_page.py) into the output dir."""
+    for lang in LANGS:
+        src = page_name(NOTES_PAGE, lang)
+        if not os.path.isfile(src):
+            logger.warning(f"⚠️  {src} introuvable (lancer python notes_page.py)")
+            continue
+        shutil.copyfile(src, os.path.join(OUTPUT_DIR, page_name("notes-harmonica.html", lang)))
     logger.info("✓ notes-harmonica.html copié")
 
 
@@ -761,24 +802,24 @@ def copy_pdfjs() -> None:
     logger.info("✓ PDF.js copié")
 
 
-def generate_difficulte_html() -> None:
-    """Document the difficulty formula of complexity.py, with its current weights."""
+def _difficulte_content(lang: str) -> str:
     c = complexity
     s = c.JUMP_MIN_HOLES
+
+    def num(x: float) -> str:
+        return fmt_num(x, lang)
+
+    def mn(x: float) -> str:
+        return f"<mn>{num(x)}</mn>"
+
     speed_rows = "".join(
-        f"<tr><td>{badge}</td><td>{label}</td><td>V ≥ {_fr_num(threshold)}</td></tr>\n"
+        f"<tr><td>{badge}</td><td>{label if lang == 'fr' else c.SPEED_LABELS_EN[label]}</td>"
+        f"<td>V ≥ {num(threshold)}</td></tr>\n"
         for threshold, badge, label in c.SPEED_LEVELS
     )
 
-    extra_style = """\
-.content{background:var(--surface);padding:1.5em 2em;border:1px solid var(--border);
-         border-radius:4px;max-width:900px}
-.content h1{margin-top:0}
-.content a{color:var(--accent)}
-.content math[display=block]{margin:1em 0;font-size:1.15em}
-.content table{width:auto}"""
-
-    content = f"""\
+    if lang == "fr":
+        return f"""\
 <h1>Calcul de la difficulté</h1>
 
 <p>La difficulté de chaque partition est calculée automatiquement à partir de la mélodie
@@ -794,12 +835,12 @@ avec la même table que la tablature. Les notes hors de la tessiture sont ignor�
 <table>
 <thead><tr><th>Symbole</th><th>Variable</th><th>Ce qui est compté</th><th>Poids</th></tr></thead>
 <tbody>
-<tr><td>↕</td><td><i>B</i></td><td>notes demandant un bend (altération)</td><td>{_fr_num(c.WEIGHT_BEND)}</td></tr>
-<tr><td>⊕</td><td><i>O</i></td><td>notes demandant un overblow</td><td>{_fr_num(c.WEIGHT_OVERBLOW)}</td></tr>
-<tr><td>⊗</td><td><i>D</i></td><td>notes demandant un overdraw</td><td>{_fr_num(c.WEIGHT_OVERDRAW)}</td></tr>
+<tr><td>↕</td><td><i>B</i></td><td>notes demandant un bend (altération)</td><td>{num(c.WEIGHT_BEND)}</td></tr>
+<tr><td>⊕</td><td><i>O</i></td><td>notes demandant un overblow</td><td>{num(c.WEIGHT_OVERBLOW)}</td></tr>
+<tr><td>⊗</td><td><i>D</i></td><td>notes demandant un overdraw</td><td>{num(c.WEIGHT_OVERDRAW)}</td></tr>
 <tr><td>↔</td><td><i>J</i></td><td>grands écarts : sauts d'au moins {s} trous entre deux notes successives,
-  pondérés par leur taille</td><td>{_fr_num(c.WEIGHT_JUMP)}</td></tr>
-<tr><td>▲</td><td><i>A</i></td><td>notes jouées dans les aigus (trous {c.HIGH_HOLE_MIN} et 10)</td><td>{_fr_num(c.WEIGHT_HIGH)}</td></tr>
+  pondérés par leur taille</td><td>{num(c.WEIGHT_JUMP)}</td></tr>
+<tr><td>▲</td><td><i>A</i></td><td>notes jouées dans les aigus (trous {c.HIGH_HOLE_MIN} et 10)</td><td>{num(c.WEIGHT_HIGH)}</td></tr>
 </tbody>
 </table>
 
@@ -815,11 +856,11 @@ avec la même table que la tablature. Les notes hors de la tessiture sont ignor�
 <p>Avec les poids actuels :</p>
 <math display="block">
   <mi>T</mi><mo>=</mo>
-  {_mn(c.WEIGHT_BEND)}<mi>B</mi><mo>+</mo>
-  {_mn(c.WEIGHT_OVERBLOW)}<mi>O</mi><mo>+</mo>
-  {_mn(c.WEIGHT_OVERDRAW)}<mi>D</mi><mo>+</mo>
-  {_mn(c.WEIGHT_JUMP)}<mi>J</mi><mo>+</mo>
-  {_mn(c.WEIGHT_HIGH)}<mi>A</mi>
+  {mn(c.WEIGHT_BEND)}<mi>B</mi><mo>+</mo>
+  {mn(c.WEIGHT_OVERBLOW)}<mi>O</mi><mo>+</mo>
+  {mn(c.WEIGHT_OVERDRAW)}<mi>D</mi><mo>+</mo>
+  {mn(c.WEIGHT_JUMP)}<mi>J</mi><mo>+</mo>
+  {mn(c.WEIGHT_HIGH)}<mi>A</mi>
 </math>
 
 <p>En notant <i>h<sub>i</sub></i> le trou de la <i>i</i>-ème note et
@@ -836,7 +877,7 @@ avec la même table que la tablature. Les notes hors de la tessiture sont ignor�
     <mo>−</mo><mi>s</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow>
   <mspace width="2em"/>
   <mi>A</mi><mo>=</mo>
-  <mo>#</mo><mrow><mo>{{</mo><mi>i</mi><mo>:</mo><msub><mi>h</mi><mi>i</mi></msub><mo>≥</mo>{_mn(c.HIGH_HOLE_MIN)}<mo>}}</mo></mrow>
+  <mo>#</mo><mrow><mo>{{</mo><mi>i</mi><mo>:</mo><msub><mi>h</mi><mi>i</mi></msub><mo>≥</mo>{mn(c.HIGH_HOLE_MIN)}<mo>}}</mo></mrow>
 </math>
 
 <p>Un saut de {s} trous compte donc 1, un saut de {s + 1} trous compte 2, etc.
@@ -846,8 +887,8 @@ Le badge ↔ affiche le nombre de grands écarts, et <i>J</i> leur somme pondér
 <thead><tr><th>Niveau</th><th>Condition</th></tr></thead>
 <tbody>
 <tr><td>🟢 facile</td><td>T = 0</td></tr>
-<tr><td>🟡 moyen</td><td>0 &lt; T ≤ {_fr_num(c.LEVEL_MEDIUM_MAX)}</td></tr>
-<tr><td>🔴 difficile</td><td>T &gt; {_fr_num(c.LEVEL_MEDIUM_MAX)}</td></tr>
+<tr><td>🟡 moyen</td><td>0 &lt; T ≤ {num(c.LEVEL_MEDIUM_MAX)}</td></tr>
+<tr><td>🔴 difficile</td><td>T &gt; {num(c.LEVEL_MEDIUM_MAX)}</td></tr>
 </tbody>
 </table>
 
@@ -857,7 +898,7 @@ valeur de note <i>d</i> de la mélodie (4 = noire, 8 = croche, 16 = double croch
 {c.DEFAULT_FASTEST} par défaut) :</p>
 <math display="block">
   <mi>V</mi><mo>=</mo>
-  <mfrac><mrow><mi>tempo</mi><mo>×</mo><mi>d</mi></mrow>{_mn(c.SPEED_DIVISOR)}</mfrac>
+  <mfrac><mrow><mi>tempo</mi><mo>×</mo><mi>d</mi></mrow>{mn(c.SPEED_DIVISOR)}</mfrac>
 </math>
 <table>
 <thead><tr><th></th><th>Vitesse</th><th>Condition</th></tr></thead>
@@ -894,15 +935,141 @@ Fa♯, Sol, La♭, La, Si♭, Si).</p>
 </ul>
 """
 
-    html = render(
-        "content_page.html",
-        title="Calcul de la difficulté",
-        extra_style=extra_style,
-        content=content,
-    )
-    out = os.path.join(OUTPUT_DIR, "difficulte.html")
-    with open(out, "w", encoding="utf-8") as f:
-        f.write(html)
+    return f"""\
+<h1>Difficulty calculation</h1>
+
+<p>The difficulty of each score is computed automatically from the melody in the LilyPond file
+(the <code>melodie</code> variable), for the diatonic harmonica used by the tablature:
+10-hole Richter (C, D, E, F, G, A, B♭) or 5-hole Suzuki.</p>
+
+<h2>1. Note positions</h2>
+<p>Each note is converted into a number of semitones above the harmonica's root, then mapped to a hole <i>h</i>
+and a technique (blow/draw, bend, overblow, overdraw), using the same table as the tablature.
+Notes outside the range are ignored.</p>
+
+<h2>2. Technique score <i>T</i></h2>
+<table>
+<thead><tr><th>Symbol</th><th>Variable</th><th>What is counted</th><th>Weight</th></tr></thead>
+<tbody>
+<tr><td>↕</td><td><i>B</i></td><td>notes requiring a bend</td><td>{num(c.WEIGHT_BEND)}</td></tr>
+<tr><td>⊕</td><td><i>O</i></td><td>notes requiring an overblow</td><td>{num(c.WEIGHT_OVERBLOW)}</td></tr>
+<tr><td>⊗</td><td><i>D</i></td><td>notes requiring an overdraw</td><td>{num(c.WEIGHT_OVERDRAW)}</td></tr>
+<tr><td>↔</td><td><i>J</i></td><td>big jumps: leaps of at least {s} holes between two successive notes,
+  weighted by their size</td><td>{num(c.WEIGHT_JUMP)}</td></tr>
+<tr><td>▲</td><td><i>A</i></td><td>notes played in the high register (holes {c.HIGH_HOLE_MIN} to 10)</td><td>{num(c.WEIGHT_HIGH)}</td></tr>
+</tbody>
+</table>
+<math display="block">
+  <mi>T</mi><mo>=</mo>
+  <msub><mi>w</mi><mi>B</mi></msub><mi>B</mi><mo>+</mo>
+  <msub><mi>w</mi><mi>O</mi></msub><mi>O</mi><mo>+</mo>
+  <msub><mi>w</mi><mi>D</mi></msub><mi>D</mi><mo>+</mo>
+  <msub><mi>w</mi><mi>J</mi></msub><mi>J</mi><mo>+</mo>
+  <msub><mi>w</mi><mi>A</mi></msub><mi>A</mi>
+</math>
+
+<p>With the current weights:</p>
+<math display="block">
+  <mi>T</mi><mo>=</mo>
+  {mn(c.WEIGHT_BEND)}<mi>B</mi><mo>+</mo>
+  {mn(c.WEIGHT_OVERBLOW)}<mi>O</mi><mo>+</mo>
+  {mn(c.WEIGHT_OVERDRAW)}<mi>D</mi><mo>+</mo>
+  {mn(c.WEIGHT_JUMP)}<mi>J</mi><mo>+</mo>
+  {mn(c.WEIGHT_HIGH)}<mi>A</mi>
+</math>
+
+<p>Writing <i>h<sub>i</sub></i> for the hole of the <i>i</i>-th note and
+<i>s</i> = {s} for the big-jump threshold:</p>
+<math display="block">
+  <mi>J</mi><mo>=</mo>
+  <munder>
+    <mo>∑</mo>
+    <mrow><mi>i</mi><mo>:</mo><mo>|</mo><msub><mi>h</mi><mi>i</mi></msub><mo>−</mo>
+      <msub><mi>h</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>|</mo><mo>≥</mo><mi>s</mi></mrow>
+  </munder>
+  <mrow><mo>(</mo><mo>|</mo><msub><mi>h</mi><mi>i</mi></msub><mo>−</mo>
+    <msub><mi>h</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>|</mo>
+    <mo>−</mo><mi>s</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow>
+  <mspace width="2em"/>
+  <mi>A</mi><mo>=</mo>
+  <mo>#</mo><mrow><mo>{{</mo><mi>i</mi><mo>:</mo><msub><mi>h</mi><mi>i</mi></msub><mo>≥</mo>{mn(c.HIGH_HOLE_MIN)}<mo>}}</mo></mrow>
+</math>
+
+<p>A leap of {s} holes therefore counts 1, a leap of {s + 1} holes counts 2, and so on.
+The ↔ badge shows the number of big jumps, and <i>J</i> their weighted sum.</p>
+
+<table>
+<thead><tr><th>Level</th><th>Condition</th></tr></thead>
+<tbody>
+<tr><td>🟢 easy</td><td>T = 0</td></tr>
+<tr><td>🟡 medium</td><td>0 &lt; T ≤ {num(c.LEVEL_MEDIUM_MAX)}</td></tr>
+<tr><td>🔴 hard</td><td>T &gt; {num(c.LEVEL_MEDIUM_MAX)}</td></tr>
+</tbody>
+</table>
+
+<h2>3. Speed index <i>V</i></h2>
+<p>From the tempo (<code>\\tempo 4 = …</code>, {c.DEFAULT_TEMPO} by default) and the smallest
+note value <i>d</i> of the melody (4 = quarter note, 8 = eighth note, 16 = sixteenth note;
+{c.DEFAULT_FASTEST} by default):</p>
+<math display="block">
+  <mi>V</mi><mo>=</mo>
+  <mfrac><mrow><mi>tempo</mi><mo>×</mo><mi>d</mi></mrow>{mn(c.SPEED_DIVISOR)}</mfrac>
+</math>
+<table>
+<thead><tr><th></th><th>Speed</th><th>Condition</th></tr></thead>
+<tbody>
+{speed_rows}</tbody>
+</table>
+
+<h2>4. Sorting the Difficulty column</h2>
+<math display="block"><mi>S</mi><mo>=</mo><mi>T</mi><mo>+</mo><mi>V</mi></math>
+
+<h2>5. Playing on another harmonica</h2>
+<p>This block, shown on the pages of diatonic Richter scores, is not part of the difficulty score.
+It offers the same score for a harmonica in another key (C, D♭, D, E♭, E, F, F♯, G, A♭, A, B♭, B).</p>
+<ul>
+  <li><b>Same tablature</b>: playing the tablature on a harmonica in another key requires exactly the same
+    gestures, hence the same bends, overblows and overdraws. Only the pitch of the piece changes.</li>
+  <li><b>Transposition</b>: the score is recompiled with all its notes and chords shifted by the shortest possible
+    interval (from −6 to +5 semitones). For example, a piece written for an E♭ harmonica and played on a
+    C harmonica is transposed 3 semitones down. The tablature numbers are those of the original
+    file, computed before the transposition.</li>
+  <li><b>Files</b>: these variants are generated automatically during compilation (LilyPond option
+    <code>-dplay-on</code>, see <code>include/harmonica.ly</code>), as PDF only, without audio recording.
+    They are not produced for 5-hole Suzuki scores, nor for those marked
+    <code>transposition = "false"</code> in their header.</li>
+</ul>
+
+<h2>Limitations</h2>
+<ul>
+  <li>Notes are counted, not passages: a long song gets a higher score.</li>
+  <li>Rests and breaths are not taken into account in the jumps.</li>
+  <li>Only one tuning is used per score (a harmonica change in the middle of a piece is ignored).</li>
+  <li>Transposed scores are only produced for the diatonic Richter (neither 5-hole Suzuki nor chromatic).</li>
+</ul>
+"""
+
+
+def generate_difficulte_html() -> None:
+    """Document the difficulty formula of complexity.py, with its current weights."""
+    extra_style = """\
+.content{background:var(--surface);padding:1.5em 2em;border:1px solid var(--border);
+         border-radius:4px;max-width:900px}
+.content h1{margin-top:0}
+.content a{color:var(--accent)}
+.content math[display=block]{margin:1em 0;font-size:1.15em}
+.content table{width:auto}"""
+
+    for lang in LANGS:
+        html = render(
+            "content_page.html", lang=lang, page="difficulte.html",
+            title=t("nav_difficulty", lang).split(" ", 1)[1],
+            extra_style=extra_style,
+            content=_difficulte_content(lang),
+        )
+        out = os.path.join(OUTPUT_DIR, page_name("difficulte.html", lang))
+        with open(out, "w", encoding="utf-8") as f:
+            f.write(html)
     logger.info("✓ difficulte.html généré")
 
 
@@ -933,25 +1100,31 @@ def harmonica_key_stats(songs: list[dict]) -> dict:
     return {"by_key": by_key, "richter": richter}
 
 
-def generate_statistiques_html(songs: list[dict]) -> None:
-    """Page of statistics: harmonica keys used by the scores vs the 7 recommended ones."""
+def _key_name(k: str, lang: str) -> str:
+    """'Do (C)' in French, 'C' in English."""
+    return f"{KEY_LABELS_FR[k]} ({k})" if lang == "fr" else k
+
+
+def _statistiques_content(songs: list[dict], lang: str) -> str:
+    fr = lang == "fr"
     st = harmonica_key_stats(songs)
     by_key, total = st["by_key"], st["richter"]
 
     def pct(n: int) -> str:
-        return _fr_num(round(100 * n / total, 1)) if total else "0"
+        return fmt_num(round(100 * n / total, 1), lang) if total else "0"
 
     ranked = sorted(by_key, key=lambda k: (-len(by_key[k]), KEY_LABELS_FR[k]))
     top = max((len(v) for v in by_key.values()), default=0) or 1
+    rec_label = "✅ conseillé" if fr else "✅ recommended"
     rows = ""
     for k in ranked:
         n = len(by_key[k])
         rec = k in RECOMMENDED_KEYS
         rows += (
-            f"<tr><td>{KEY_LABELS_FR[k]} ({k})</td><td class='num'>{n}</td>"
+            f"<tr><td>{_key_name(k, lang)}</td><td class='num'>{n}</td>"
             f"<td class='num'>{pct(n)} %</td>"
             f"<td><div class='bar{' rec' if rec else ''}' style='width:{100 * n / top:.1f}%'></div></td>"
-            f"<td>{'✅ conseillé' if rec else ''}</td></tr>\n"
+            f"<td>{rec_label if rec else ''}</td></tr>\n"
         )
 
     rec_count = sum(len(by_key[k]) for k in RECOMMENDED_KEYS)
@@ -960,34 +1133,23 @@ def generate_statistiques_html(songs: list[dict]) -> None:
     unused_rec = [k for k in RECOMMENDED_KEYS if not by_key[k]]
     rec_ranked = [k for k in ranked if k in RECOMMENDED_KEYS]
 
-    def key_name(k: str) -> str:
-        return f"{KEY_LABELS_FR[k]} ({k})"
-
     other_items = "".join(
-        f"<li><b>{key_name(k)}</b> : "
+        f"<li><b>{_key_name(k, lang)}</b> : "
         + ", ".join(escape(x.get("title") or x["base"]) for x in by_key[k])
         + "</li>\n"
         for k in other_keys if by_key[k]
     )
-    unused_txt = (
-        "Toutes les tonalités conseillées sont utilisées par au moins une partition."
-        if not unused_rec else
-        "Tonalités conseillées sans aucune partition : "
-        + ", ".join(key_name(k) for k in unused_rec) + "."
-    )
+    most = ", ".join(f"{_key_name(k, lang)} ({len(by_key[k])})" for k in rec_ranked[:3])
+    least = ", ".join(f"{_key_name(k, lang)} ({len(by_key[k])})" for k in rec_ranked[:-4:-1])
+    unused = ", ".join(_key_name(k, lang) for k in unused_rec)
+    link = "https://harmonicaland.com/fr/de-quelles-tonalites-dharmonica-avez-vous-besoin-2/"
 
-    extra_style = """\
-.content{background:var(--surface);padding:1.5em 2em;border:1px solid var(--border);
-         border-radius:4px;max-width:900px}
-.content h1{margin-top:0}
-.content a{color:var(--accent)}
-.content table{width:auto}
-.content td.num{text-align:right}
-.content td .bar{height:1em;min-width:2px;background:var(--muted);border-radius:2px}
-.content td .bar.rec{background:var(--accent)}
-.content td:nth-child(4){width:250px}"""
-
-    content = f"""\
+    if fr:
+        unused_txt = (
+            "Toutes les tonalités conseillées sont utilisées par au moins une partition."
+            if not unused_rec else f"Tonalités conseillées sans aucune partition : {unused}."
+        )
+        return f"""\
 <h1>Statistiques des tonalités</h1>
 
 <p>Répartition des {total} partitions pour harmonica diatonique Richter selon la tonalité de
@@ -1003,13 +1165,13 @@ compte pour chacun, donc la somme des pourcentages peut dépasser 100 %.</p>
 
 <h2>Comparaison avec les 7 harmonicas conseillés</h2>
 <p>Le jeu de départ conseillé par
-<a href="https://harmonicaland.com/fr/de-quelles-tonalites-dharmonica-avez-vous-besoin-2/">Harmonicaland</a>
+<a href="{link}">Harmonicaland</a>
 comprend les harmonicas en Do (C), La (A), Sol (G), Ré (D), Si♭ (Bb), Fa (F) et Mi (E).</p>
 <ul>
   <li><b>Couverture</b> : ces 7 tonalités couvrent {rec_count} partitions sur {total} ({pct(rec_count)} %).
     Les {len(other_keys)} autres tonalités en couvrent {other_count} ({pct(other_count)} %).</li>
-  <li><b>Tonalités conseillées les plus utilisées</b> : {", ".join(f"{key_name(k)} ({len(by_key[k])})" for k in rec_ranked[:3])}.</li>
-  <li><b>Tonalités conseillées les moins utilisées</b> : {", ".join(f"{key_name(k)} ({len(by_key[k])})" for k in rec_ranked[:-4:-1])}.</li>
+  <li><b>Tonalités conseillées les plus utilisées</b> : {most}.</li>
+  <li><b>Tonalités conseillées les moins utilisées</b> : {least}.</li>
   <li>{unused_txt}</li>
 </ul>
 
@@ -1020,15 +1182,67 @@ comprend les harmonicas en Do (C), La (A), Sol (G), Ré (D), Si♭ (Bb), Fa (F) 
 ces partitions peuvent aussi se jouer sur un harmonica conseillé.</p>
 """
 
-    html = render(
-        "content_page.html",
-        title="Statistiques des tonalités",
-        extra_style=extra_style,
-        content=content,
+    unused_txt = (
+        "All the recommended keys are used by at least one score."
+        if not unused_rec else f"Recommended keys with no score at all: {unused}."
     )
-    out = os.path.join(OUTPUT_DIR, "statistiques.html")
-    with open(out, "w", encoding="utf-8") as f:
-        f.write(html)
+    return f"""\
+<h1>Key statistics</h1>
+
+<p>Breakdown of the {total} scores for 10-hole Richter diatonic harmonica by the key of the
+harmonica used by their tablature. A score that needs two harmonicas (for example D + G)
+counts for each of them, so the percentages can add up to more than 100%.</p>
+
+<h2>Keys in use</h2>
+<table>
+<thead><tr><th>Harmonica</th><th>Scores</th><th>Share</th><th></th><th></th></tr></thead>
+<tbody>
+{rows}</tbody>
+</table>
+
+<h2>Comparison with the 7 recommended harmonicas</h2>
+<p>The starter set recommended by
+<a href="{link}">Harmonicaland</a>
+(page in French) is made of the harmonicas in C, A, G, D, B♭ (Bb), F and E.</p>
+<ul>
+  <li><b>Coverage</b>: these 7 keys cover {rec_count} of {total} scores ({pct(rec_count)}%).
+    The other {len(other_keys)} keys cover {other_count} ({pct(other_count)}%).</li>
+  <li><b>Most used recommended keys</b>: {most}.</li>
+  <li><b>Least used recommended keys</b>: {least}.</li>
+  <li>{unused_txt}</li>
+</ul>
+
+<h2>Scores outside the recommended set</h2>
+<ul>
+{other_items}</ul>
+<p>Thanks to the transposed variants (see <a href="difficulte.en.html">the difficulty calculation</a>),
+these scores can also be played on a recommended harmonica.</p>
+"""
+
+
+def generate_statistiques_html(songs: list[dict]) -> None:
+    """Page of statistics: harmonica keys used by the scores vs the 7 recommended ones."""
+    extra_style = """\
+.content{background:var(--surface);padding:1.5em 2em;border:1px solid var(--border);
+         border-radius:4px;max-width:900px}
+.content h1{margin-top:0}
+.content a{color:var(--accent)}
+.content table{width:auto}
+.content td.num{text-align:right}
+.content td .bar{height:1em;min-width:2px;background:var(--muted);border-radius:2px}
+.content td .bar.rec{background:var(--accent)}
+.content td:nth-child(4){width:250px}"""
+
+    for lang in LANGS:
+        html = render(
+            "content_page.html", lang=lang, page="statistiques.html",
+            title=t("stats_title", lang),
+            extra_style=extra_style,
+            content=_statistiques_content(songs, lang),
+        )
+        out = os.path.join(OUTPUT_DIR, page_name("statistiques.html", lang))
+        with open(out, "w", encoding="utf-8") as f:
+            f.write(html)
     logger.info("✓ statistiques.html généré")
 
 

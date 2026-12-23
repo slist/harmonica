@@ -82,6 +82,9 @@ SPEED_LEVELS = [  # (minimum speed index, badge, label), fastest first
     (2, '🎵', 'modéré'),
     (0, '🐢', 'lent'),
 ]
+SPEED_LABELS_EN = {
+    'très rapide': 'very fast', 'rapide': 'fast', 'modéré': 'moderate', 'lent': 'slow',
+}
 
 
 # --------- LilyPond helpers ---------
@@ -299,7 +302,8 @@ def difficulty_sort_value(diff: dict) -> float:
     return technique_score(diff) + speed_index(diff)
 
 
-def difficulty_cell(diff: dict) -> str:
+def difficulty_cell(diff: dict, lang: str = 'fr') -> str:
+    en = lang == 'en'
     bends      = diff.get('bends', 0)
     overblows  = diff.get('overblows', 0)
     overdraws  = diff.get('overdraws', 0)
@@ -312,20 +316,22 @@ def difficulty_cell(diff: dict) -> str:
     speed_badge, speed_label = next(
         (badge, label) for threshold, badge, label in SPEED_LEVELS if speed >= threshold
     )
+    if en:
+        speed_label = SPEED_LABELS_EN[speed_label]
 
     weight = technique_score(diff)
     if weight == 0:
-        level, level_label = '🟢', 'facile'
+        level, level_label = '🟢', 'easy' if en else 'facile'
     elif weight <= LEVEL_MEDIUM_MAX:
-        level, level_label = '🟡', 'moyen'
+        level, level_label = '🟡', 'medium' if en else 'moyen'
     else:
-        level, level_label = '🔴', 'difficile'
+        level, level_label = '🔴', 'hard' if en else 'difficile'
 
     parts   = [level]
     details = [level_label]
     if bends:
         parts.append(f'↕{bends}')
-        details.append(f"{bends} altération(s) / bend(s)")
+        details.append(f"{bends} bend(s)" if en else f"{bends} altération(s) / bend(s)")
     if overblows:
         parts.append(f'⊕{overblows}')
         details.append(f"{overblows} overblow(s)")
@@ -334,10 +340,13 @@ def difficulty_cell(diff: dict) -> str:
         details.append(f"{overdraws} overdraw(s)")
     if jumps:
         parts.append(f'↔{jumps}')
-        details.append(f"{jumps} grand(s) écart(s) de trous")
+        details.append(f"{jumps} big hole jump(s)" if en else f"{jumps} grand(s) écart(s) de trous")
     if high_notes:
         parts.append(f'▲{high_notes}')
-        details.append(f"{high_notes} note(s) aiguë(s) (trous {HIGH_HOLE_MIN}-10)")
+        details.append(
+            f"{high_notes} high note(s) (holes {HIGH_HOLE_MIN}-10)" if en
+            else f"{high_notes} note(s) aiguë(s) (trous {HIGH_HOLE_MIN}-10)"
+        )
     parts.append(speed_badge)
     details.append(f'{speed_label} (♩={tempo}, 1/{fastest})')
 

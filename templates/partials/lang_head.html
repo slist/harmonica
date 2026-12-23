@@ -1,0 +1,7 @@
+{% for l, href in lang_urls.items() %}
+<link rel="alternate" hreflang="{{ l }}" href="{{ href }}">
+{% endfor %}
+<script>
+var PAGE_LANG={{ lang | tojson }},LANG_URLS={{ lang_urls | tojson }};
+{% include "partials/lang.js" %}
+</script>

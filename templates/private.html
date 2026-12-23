@@ -4,35 +4,35 @@
 {% endblock %}
 {% block body %}
 <div id="login-section">
-  <h2>🔒 Accès protégé</h2>
-  <p>Entrez le mot de passe pour accéder aux partitions complètes.</p>
-  <input type="password" id="pwd-input" placeholder="Mot de passe"
+  <h2>{{ t('protected') }}</h2>
+  <p>{{ t('enter_password') }}</p>
+  <input type="password" id="pwd-input" placeholder="{{ t('password') }}"
          onkeydown="if(event.key==='Enter')checkPwd()">
   <br>
-  <button id="login-btn" onclick="checkPwd()">Connexion</button>
-  <p id="login-error">Mot de passe incorrect.</p>
+  <button id="login-btn" onclick="checkPwd()">{{ t('login') }}</button>
+  <p id="login-error">{{ t('wrong_password') }}</p>
 </div>
 <div id="protected-content" style="display:none">
 {% include "partials/hero.html" %}
 <nav>
-  <a href="gammes/">📖 Gammes &amp; Scales</a>
-  <a href="liens-utiles.html">🔗 Liens utiles</a>
-  <a href="notes-harmonica.html">🎼 Notes des harmonicas</a>
-  <a href="difficulte.html">🎯 Calcul de la difficulté</a>
-  <a href="statistiques.html">📊 Statistiques</a>
+  <a href="{{ gammes_href }}">{{ t('nav_gammes') }}</a>
+  <a href="{{ pages.links }}">{{ t('nav_links') }}</a>
+  <a href="{{ pages.notes }}">{{ t('nav_notes') }}</a>
+  <a href="{{ pages.difficulty }}">{{ t('nav_difficulty') }}</a>
+  <a href="{{ pages.stats }}">{{ t('nav_stats') }}</a>
 </nav>
 <br>
 <ul>
-  <li><a href="{{ all_diatonique_href }}">Toutes les partitions diatoniques (PDF)</a></li>
-  <li><a href="{{ all_chromatique_href }}">Toutes les partitions chromatiques (PDF)</a></li>
-  <li><a href="{{ all_partition_href }}">Toutes les partitions sans tablature harmonica (PDF)</a></li>
-  <li><a href="{{ all_suzuki5_href }}">Toutes les partitions pour Suzuki 5 trous (PDF)</a></li>
+  <li><a href="{{ all_diatonique_href }}">{{ t('all_diatonic_pdf') }}</a></li>
+  <li><a href="{{ all_chromatique_href }}">{{ t('all_chromatic_pdf') }}</a></li>
+  <li><a href="{{ all_partition_href }}">{{ t('all_plain_pdf') }}</a></li>
+  <li><a href="{{ all_suzuki5_href }}">{{ t('all_suzuki_pdf') }}</a></li>
 </ul>
-<p>{{ songs_count }} partitions (toutes, y compris sous droits)</p>
+<p>{{ t('private_counts', n=songs_count) }}</p>
 <div class="category-filter">
-  <label for="category-filter">Filtrer par catégorie</label>
+  <label for="category-filter">{{ t('filter_category') }}</label>
   <select id="category-filter">
-    <option value="">Toutes les catégories</option>
+    <option value="">{{ t('all_categories') }}</option>
   </select>
 </div>
 <table id="data-table">

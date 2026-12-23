@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ lang }}">
 <head>
 <meta charset="UTF-8">
 <title>{{ title }}</title>
 {% block extra_meta %}{% endblock %}
+{% include "partials/lang_head.html" %}
 {% include "partials/no_cache_and_fonts.html" %}
 <style>
 {% include "partials/style.css" %}
@@ -14,13 +15,7 @@
 {% block extra_style %}{% endblock %}
 </head>
 <body>
-<div class="theme-control">
-  <label for="theme-select">Thème</label>
-  <select id="theme-select">
-    <option value="dark">Sombre</option>
-    <option value="light">Clair</option>
-  </select>
-</div>
+{% include "partials/controls.html" %}
 {% block body %}{% endblock %}
 </body>
 </html>

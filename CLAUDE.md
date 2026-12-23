@@ -127,6 +127,19 @@ scoring will silently drift out of sync with the actual generated tab.
   `gammes/` equivalents). It runs its work at module import time (no `main()`/entry-point
   guard) — importing it anywhere executes the merge immediately.
 
+### Languages (French / English)
+
+Every page is generated twice: French keeps its historical names (`index.html`, `difficulte.html`,
+`<base>_diatonique.html`, ...), English sits next to it with an `.en` suffix (`index.en.html`, ...), so relative
+links to the shared PDFs/MP3s/PDF.js stay valid (`i18n.page_name`). `i18n.py` holds the UI strings
+(`STRINGS`: key -> fr/en, checked by `tests/test_i18n.py`); templates call `t('key')`, Python code calls
+`i18n.t(key, lang)`. The long prose pages (`difficulte`, `statistiques`) have one f-string per language in
+`generate_index.py`; `liens_utiles.en.md` is the translation of `liens_utiles.md`; `notes_page.py` writes both
+`static/notes-harmonica*.html`. Not translated: song titles, categories, `.ly` sources and PDFs.
+`partials/lang.js` redirects to the visitor's language (saved choice in `localStorage`, else the browser language:
+French if it starts with `fr`, English otherwise) and drives the language selector. Adding a UI text means adding
+both translations; changing `liens_utiles.md` means updating `liens_utiles.en.md` too.
+
 ### Testing
 
 Only `complexity.py` has tests (`tests/test_complexity.py`). They construct minimal `.ly`

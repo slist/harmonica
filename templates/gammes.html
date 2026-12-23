@@ -2,11 +2,11 @@
 {% block body %}
 {% include "partials/hero.html" %}
 <nav>
-  <a href="../">← Partitions</a>
+  <a href="../{{ pages.index }}">{{ t('nav_scores') }}</a>
 </nav>
 <br>
 {% if merged_links %}<ul>{{ merged_links | safe }}</ul>{% endif %}
-<p>{{ gammes_count }} fiches de gammes</p>
+<p>{{ t('gammes_count', n=gammes_count) }}</p>
 <table id="data-table">
 {{ thead | safe }}
 <tbody>

@@ -29,29 +29,27 @@ body.names-fr .n-en,body.names-en .n-fr{display:none}
 {% endblock %}
 {% block body %}
 <nav>
-  <a href="index.html">← Partitions</a>
+  <a href="{{ pages.index }}">{{ t('nav_scores') }}</a>
 </nav>
 {% include "partials/hero.html" %}
 <p class="notes-intro">
-  Notes de chaque trou selon le modèle d'harmonica. Les octaves ne sont pas indiquées : elles montent de
-  gauche à droite. Les bends (en pointillés) font descendre la note ; les overblows et overdraws (en rouge)
-  la font monter. Chromatique : « bouton » = coulisse enfoncée (+ ½ ton).
+  {{ t('notes_intro') }}
 </p>
 <div class="toolbar">
   <span>
-    <label><input type="radio" name="names" value="fr" checked> Do Ré Mi</label>
+    <label><input type="radio" name="names" value="fr"{% if lang == 'fr' %} checked{% endif %}> Do Ré Mi</label>
     &nbsp;
-    <label><input type="radio" name="names" value="en"> C D E</label>
+    <label><input type="radio" name="names" value="en"{% if lang == 'en' %} checked{% endif %}> C D E</label>
   </span>
   <span class="jump">
     {% for s in sections %}<a href="#{{ s.id }}">{{ s.title.split(' (')[0] }}</a>{% endfor %}
   </span>
 </div>
 <div class="legend">
-  <span><i style="background:#dbe3f2;border-color:var(--accent)"></i>soufflé</span>
-  <span><i style="background:#f1e0cc;border-color:var(--accent-2)"></i>aspiré</span>
-  <span><i style="background:#eef2fa;border-color:var(--accent);border-style:dashed"></i>bend</span>
-  <span><i style="background:#f6d9d4;border-color:#a13a2f"></i>overblow / overdraw</span>
+  <span><i style="background:#dbe3f2;border-color:var(--accent)"></i>{{ t('legend_blow') }}</span>
+  <span><i style="background:#f1e0cc;border-color:var(--accent-2)"></i>{{ t('legend_draw') }}</span>
+  <span><i style="background:#eef2fa;border-color:var(--accent);border-style:dashed"></i>{{ t('legend_bend') }}</span>
+  <span><i style="background:#f6d9d4;border-color:#a13a2f"></i>{{ t('legend_over') }}</span>
 </div>
 {% for s in sections %}
 <figure class="harp" id="{{ s.id }}">
@@ -65,6 +63,6 @@ document.querySelectorAll('input[name=names]').forEach(function(r){
     document.body.className='names-'+r.value;
   });
 });
-document.body.className='names-fr';
+document.body.className='names-{{ lang }}';
 </script>
 {% endblock %}

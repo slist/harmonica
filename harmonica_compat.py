@@ -108,7 +108,7 @@ def fmt_key(pc: int) -> str:
     return PITCH_NAMES[pc % 12]
 
 
-def fmt_counts(c: Counter) -> str:
+def fmt_counts(c: Counter, lang: str = 'fr') -> str:
     parts = []
     if c['bend']:
         parts.append(f"{c['bend']} bend")
@@ -117,8 +117,8 @@ def fmt_counts(c: Counter) -> str:
     if c['overdraw']:
         parts.append(f"{c['overdraw']} overdraw")
     if c['out']:
-        parts.append(f"{c['out']} hors tessiture")
-    return ', '.join(parts) or 'aucune'
+        parts.append(f"{c['out']} out of range" if lang == 'en' else f"{c['out']} hors tessiture")
+    return ', '.join(parts) or ('none' if lang == 'en' else 'aucune')
 
 
 def analyze_compatibility(content: str) -> dict | None:
