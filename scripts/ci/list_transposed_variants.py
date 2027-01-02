@@ -9,6 +9,7 @@ Sont exclues : les partitions Suzuki 5 trous, les partitions cachées
 (hidden = "true") et celles dont l'en-tête contient transposition = "false".
 """
 
+import argparse
 import os
 import re
 import sys
@@ -31,7 +32,14 @@ def header_flag(content: str, name: str) -> bool:
 
 
 def main() -> None:
-    for fname in sorted(os.listdir(PARTITIONS_DIR)):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--limit", type=int)
+    args = parser.parse_args()
+
+    filenames = sorted(os.listdir(PARTITIONS_DIR))
+    if args.limit is not None:
+        filenames = filenames[: args.limit]
+    for fname in filenames:
         if not fname.endswith(".ly") or fname.endswith("-suzuki.ly"):
             continue
         path = os.path.join(PARTITIONS_DIR, fname)

@@ -20,6 +20,12 @@ on:
       - 'liens_utiles.en.md'
       - 'templates/**'
   workflow_dispatch:
+    inputs:
+      quick_test:
+        description: "Compile only 3 partitions (fast CI test)"
+        required: true
+        default: false
+        type: boolean
 
 # Cancel in-progress runs when a new commit is pushed to the same ref
 concurrency:
@@ -31,6 +37,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
+      PARTITION_LIMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.quick_test && '3' || '' }}
       # Avoid warnings about missing DISPLAY variable when running fluidsynth
       DISPLAY: ":99"
       # Set a fixed locale to avoid issues with non-ASCII characters in LilyPond files
@@ -95,9 +102,9 @@ jobs:
           }
           export -f compile_file
 
-          # Compile partitions (all .ly files directly in partitions/)
-          find partitions -maxdepth 1 -type f -name "*.ly" -print0 \
-            | xargs -0 -P$(nproc) -I{} bash -c 'compile_file "$@"' _ {}
+          # Compile all partitions, or only the first three in quick-test mode.
+          python scripts/ci/list_partition_files.py ${PARTITION_LIMIT:+--limit "${PARTITION_LIMIT}"} \
+            | xargs -r -P$(nproc) -I{} bash -c 'compile_file "$@"' _ {}
 
       - name: Compile mobile (small page) scores (PDF)
         run: |
@@ -121,8 +128,8 @@ jobs:
           }
           export -f compile_mobile
 
-          find partitions -maxdepth 1 -type f -name "*.ly" -print0 \
-            | xargs -0 -P$(nproc) -I{} bash -c 'compile_mobile "$@"' _ {}
+          python scripts/ci/list_partition_files.py ${PARTITION_LIMIT:+--limit "${PARTITION_LIMIT}"} \
+            | xargs -r -P$(nproc) -I{} bash -c 'compile_mobile "$@"' _ {}
 
       - name: Compile transposed diatonic scores (PDF)
         run: |
@@ -148,7 +155,7 @@ jobs:
           }
           export -f compile_transposed
 
-          python scripts/ci/list_transposed_variants.py \
+          python scripts/ci/list_transposed_variants.py ${PARTITION_LIMIT:+--limit "${PARTITION_LIMIT}"} \
             | xargs -P$(nproc) -L1 bash -c 'compile_transposed "$@"' _
 
       - name: Compile gamme scores (PDF + MIDI)
