@@ -226,14 +226,24 @@ jobs:
       - name: Prepare WCAG scan URLs
         id: wcag_urls
         run: |
+          # Keep the action input below the per-argument environment limit. Transposed
+          # pages share the same template, so scan one representative variant.
           urls=$(find output -type f -name '*.html' \
+            -not -path 'output/tonalites/*' \
             -printf '%P\n' \
             | sed 's#^#http://127.0.0.1:8765/#' \
             | paste -sd' ' -)
+          transposed=$(find output/tonalites -type f -name '*.html' \
+            -printf '%P\n' 2>/dev/null \
+            | head -n 1 \
+            | sed 's#^#http://127.0.0.1:8765/tonalites/#')
+          if [ -n "${transposed}" ]; then
+            urls="${urls} ${transposed}"
+          fi
           echo "urls=${urls}" >> "${GITHUB_OUTPUT}"
 
       - name: Check WCAG 2.2 AA
-        uses: shibley/accessibility-scan-action@e92deb6b31bb19c64197af13ff4a58e52c2aea75 # v1
+        uses: shibley/accessibility-scan-action@e92deb6b31bb19c64197af13ff4a58e52c2aea75 # v1.0.1
         with:
           url: ${{ steps.wcag_urls.outputs.urls }}
           fail-on: serious
