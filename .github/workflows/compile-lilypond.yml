@@ -211,6 +211,12 @@ jobs:
           PRIVATE_PASSWORD: ${{ secrets.PRIVATE_PASSWORD }}
         run: python generate_index.py
 
+      - name: Validate generated HTML
+        run: python scripts/ci/check_html.py
+
+      - name: Validate generated PDFs
+        run: python scripts/ci/check_pdfs.py
+
       - name: Start local site for accessibility checks
         run: |
           python -m http.server 8765 --bind 127.0.0.1 --directory output \
