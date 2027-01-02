@@ -12,7 +12,7 @@
 <p>
   {{ t('counts', n=songs_count, free=free_count, locked=locked_count) }}
   <a href="{{ pages.difficulty }}" title="{{ difficulty_help }}"
-     aria-label="{{ difficulty_help }}" style="margin-left:.5em;text-decoration:underline">ℹ️</a>
+     style="margin-left:.5em;text-decoration:underline">ℹ️</a>
 </p>
 <div class="category-filter">
   <label for="category-filter">{{ t('filter_category') }}</label>
@@ -33,6 +33,6 @@ try{sessionStorage.setItem("lastList",location.pathname.endsWith("/")?location.p
 </script>
 <p style="margin-top:2em;text-align:right;font-size:0.8em">
   <a href="{{ pages.private }}" style="color:var(--muted);text-decoration:none"
-     title="{{ t('full_access') }}" aria-label="{{ t('full_access') }}">🔒</a>
+     title="{{ t('full_access') }}">🔒</a>
 </p>
 {% endblock %}

@@ -379,7 +379,7 @@ def _nav_link_html(direction: str, href: str, title: str) -> str:
     cls = f"nav-{direction}"
     if not href:
         return f"<span class='{cls} nav-disabled' aria-hidden='true'>{arrow}</span>"
-    return f"<a class='{cls}' href='{escape(href)}' title='{escape(title)}' aria-label='{escape(title)}'>{arrow}</a>"
+    return f"<a class='{cls}' href='{escape(href)}' title='{escape(title)}'>{arrow}</a>"
 
 
 def _player_page_html(
