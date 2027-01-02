@@ -16,7 +16,11 @@
     rows.forEach(function(r){tbody.appendChild(r);});
     table.querySelectorAll('thead th').forEach(function(t,i){
       t.classList.remove('sort-asc','sort-desc');
-      if(i===col){t.classList.add(_asc?'sort-asc':'sort-desc');}
+      t.setAttribute('aria-sort','none');
+      if(i===col){
+        t.classList.add(_asc?'sort-asc':'sort-desc');
+        t.setAttribute('aria-sort',_asc?'ascending':'descending');
+      }
     });
   };
 })();

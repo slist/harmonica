@@ -15,7 +15,11 @@
 {% block extra_style %}{% endblock %}
 </head>
 <body>
+<a class="skip-link" href="#main-content">{{ t('skip_to_content') }}</a>
 {% include "partials/controls.html" %}
+<main id="main-content">
 {% block body %}{% endblock %}
+</main>
+{% include "partials/wcag_badge.html" %}
 </body>
 </html>

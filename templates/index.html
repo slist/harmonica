@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block body %}
 {% include "partials/hero.html" %}
-<nav>
+<nav aria-label="{{ t('main_navigation') }}">
   <a href="{{ gammes_href }}">{{ t('nav_gammes') }}</a>
   <a href="{{ pages.links }}">{{ t('nav_links') }}</a>
   <a href="{{ pages.notes }}">{{ t('nav_notes') }}</a>
@@ -11,7 +11,8 @@
 <br>
 <p>
   {{ t('counts', n=songs_count, free=free_count, locked=locked_count) }}
-  <a href="{{ pages.difficulty }}" title="{{ difficulty_help }}" style="margin-left:.5em;text-decoration:none">ℹ️</a>
+  <a href="{{ pages.difficulty }}" title="{{ difficulty_help }}"
+     aria-label="{{ difficulty_help }}" style="margin-left:.5em;text-decoration:underline">ℹ️</a>
 </p>
 <div class="category-filter">
   <label for="category-filter">{{ t('filter_category') }}</label>
@@ -31,6 +32,7 @@
 try{sessionStorage.setItem("lastList",location.pathname.endsWith("/")?location.pathname+"index.html":location.pathname);}catch(e){}
 </script>
 <p style="margin-top:2em;text-align:right;font-size:0.8em">
-  <a href="{{ pages.private }}" style="color:var(--muted);text-decoration:none" title="{{ t('full_access') }}">🔒</a>
+  <a href="{{ pages.private }}" style="color:var(--muted);text-decoration:none"
+     title="{{ t('full_access') }}" aria-label="{{ t('full_access') }}">🔒</a>
 </p>
 {% endblock %}

@@ -14,6 +14,7 @@
 </script>
 </head>
 <body data-pdfjs-worker="{{ pdfjs_base }}/pdf.worker.min.js">
+<a class="skip-link" href="#main-content">{{ t('skip_to_content') }}</a>
 <div id="player-bar">
 <div id="player-bar-top">
   {{ prev_btn | safe }}
@@ -28,8 +29,10 @@
     {{ audio_html | safe }}
   </div>
 </div>
+<main id="main-content">
 {{ compat_html | safe }}
 {{ pdf_html | safe }}
+</main>
 <script>
 // Retour vers la liste d'où l'on vient (index.html ou private.html), pas la page précédente
 (function(){
@@ -47,5 +50,6 @@
 </script>
 {{ audio_script | safe }}
 {{ yt_script | safe }}
+{% include "partials/wcag_badge.html" %}
 </body>
 </html>

@@ -45,6 +45,12 @@ STRINGS: dict[str, dict[str, str]] = {
     "nav_difficulty": {"fr": "🎯 Calcul de la difficulté", "en": "🎯 Difficulty calculation"},
     "nav_stats": {"fr": "📊 Statistiques", "en": "📊 Statistics"},
     "back": {"fr": "← Retour", "en": "← Back"},
+    "skip_to_content": {"fr": "Aller au contenu principal", "en": "Skip to main content"},
+    "main_navigation": {"fr": "Navigation principale", "en": "Main navigation"},
+    "wcag_badge_label": {
+        "fr": "Référence WCAG 2.2 niveau AA",
+        "en": "WCAG 2.2 Level AA reference",
+    },
     # --- index / private ---
     "site_title": {"fr": "Partitions Harmonica", "en": "Harmonica Sheet Music"},
     "counts": {

@@ -48,11 +48,11 @@ var PAGE_LANG="fr",LANG_URLS={"en": "notes-harmonica.en.html", "fr": "notes-harm
 }
 :root[data-theme="light"]{
   color-scheme:light;
-  --bg:#e9e7dc; --surface:#f5f3ea; --ink:#242229; --muted:#736f5f;
+  --bg:#e9e7dc; --surface:#f5f3ea; --ink:#242229; --muted:#625e51;
   --accent:#2c3e63; --accent-2:#8a5a2c; --border:#c9c3ab;
   --hover-surface:#e8e4d4; --row-hover:#efece0; --control-bg:#fff;
   --input-bg:#fff; --button-ink:#fff; --button-hover:#1e2d4a;
-  --error:#a13a2f; --shadow:#0001; --hidden-color:#a9a48f;
+  --error:#a13a2f; --shadow:#0001; --hidden-color:#625e51;
 }
 *{box-sizing:border-box}
 .theme-control{display:flex;align-items:center;gap:.45em;font-size:.9em;color:var(--muted)}
@@ -62,6 +62,15 @@ var PAGE_LANG="fr",LANG_URLS={"en": "notes-harmonica.en.html", "fr": "notes-harm
 .category-filter{display:flex;align-items:center;gap:.5em;margin:.75em 0;color:var(--muted)}
 .category-filter select{padding:.3em .45em;border:1px solid var(--border);border-radius:4px;
                         background:var(--control-bg);color:var(--ink);font:inherit;cursor:pointer}
+.skip-link{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+.skip-link:focus{left:1em;top:1em;width:auto;height:auto;padding:.65em 1em;z-index:1000;
+                 background:var(--ink);color:var(--bg);border:2px solid var(--accent);border-radius:4px}
+.wcag-badge{display:flex;justify-content:center;margin:2em 0 1em}
+.wcag-badge a{display:inline-flex;align-items:center;gap:.45em;padding:.35em .65em;
+              border:1px solid var(--border);border-radius:4px;color:var(--muted);
+              background:var(--surface);text-decoration:none;font-size:.82em;font-weight:600}
+.wcag-badge a:hover,.wcag-badge a:focus-visible{color:var(--accent);border-color:var(--accent)}
+.wcag-badge strong{color:var(--ink)}
 body{font-family:'Public Sans',sans-serif;max-width:1400px;margin:0 auto;padding:1em;
      background:var(--bg);color:var(--ink)}
 .theme-control{justify-content:flex-end;margin-bottom:.5em}
@@ -70,7 +79,7 @@ h1{font-family:'Cormorant Garamond',serif;font-weight:600;font-style:italic;
 .hero{position:relative;overflow:hidden}
 .hero-art{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:.16;color:var(--accent-2);pointer-events:none}
 .hero-content{position:relative;z-index:1}
-nav a{margin-right:1em;text-decoration:none;color:var(--accent);font-weight:600}
+nav a{display:inline-flex;align-items:center;min-height:24px;margin-right:1em;text-decoration:none;color:var(--accent);font-weight:600}
 nav a:hover{text-decoration:underline}
 table{border-collapse:collapse;width:100%;font-size:0.88em;background:var(--surface)}
 thead th{background:var(--surface);cursor:pointer;user-select:none;white-space:nowrap;
@@ -148,7 +157,7 @@ tbody tr:hover{background:var(--row-hover)}
 .notes-intro{max-width:60em;color:var(--muted)}
 .toolbar{margin:1em 0;display:flex;gap:1.5em;flex-wrap:wrap;align-items:center}
 .toolbar label{cursor:pointer;font-weight:600;color:var(--accent)}
-.jump a{margin-right:.8em;text-decoration:none;color:var(--accent);font-weight:600}
+.jump a{display:inline-flex;align-items:center;min-height:24px;margin-right:.8em;text-decoration:none;color:var(--accent);font-weight:600}
 figure.harp{margin:1.5em 0;padding:.8em 1em;background:var(--surface);border:1px solid var(--border);border-radius:6px}
 figure.harp h2{font-family:'Cormorant Garamond',serif;font-style:italic;margin:.2em 0 .4em}
 figure.harp svg{width:100%;height:auto;max-width:900px;display:block}
@@ -172,6 +181,7 @@ body.names-fr .n-en,body.names-en .n-fr{display:none}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Aller au contenu principal</a>
 <div class="theme-control">
   <label for="lang-select">Langue</label>
   <select id="lang-select">
@@ -184,6 +194,7 @@ body.names-fr .n-en,body.names-en .n-fr{display:none}
     <option value="light">Clair</option>
   </select>
 </div>
+<main id="main-content">
 <nav>
   <a href="index.html">← Partitions</a>
 </nav>
@@ -315,5 +326,13 @@ document.querySelectorAll('input[name=names]').forEach(function(r){
 });
 document.body.className='names-fr';
 </script>
+</main>
+<div class="wcag-badge">
+  <a href="https://www.w3.org/WAI/standards-guidelines/wcag/" rel="noopener"
+     aria-label="Référence WCAG 2.2 niveau AA">
+    <strong>WCAG 2.2 AA</strong>
+    <span aria-hidden="true">✓</span>
+  </a>
+</div>
 </body>
 </html>

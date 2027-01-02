@@ -379,7 +379,7 @@ def _nav_link_html(direction: str, href: str, title: str) -> str:
     cls = f"nav-{direction}"
     if not href:
         return f"<span class='{cls} nav-disabled' aria-hidden='true'>{arrow}</span>"
-    return f"<a class='{cls}' href='{escape(href)}' title='{escape(title)}'>{arrow}</a>"
+    return f"<a class='{cls}' href='{escape(href)}' title='{escape(title)}' aria-label='{escape(title)}'>{arrow}</a>"
 
 
 def _player_page_html(
@@ -552,7 +552,8 @@ def _table_header(cols: list[tuple]) -> str:
     """cols = list of (label, css_class)."""
     def _th(label: str, cls: str) -> str:
         class_attr = f" class='{cls}'" if cls else ""
-        return f"<th onclick='sortTable(this)'{class_attr}>{escape(label)}</th>"
+        return (f"<th onclick='sortTable(this)' onkeydown=\"if(event.key==='Enter'||event.key===' '){{sortTable(this);event.preventDefault()}}\""
+                f" tabindex='0' aria-sort='none' scope='col'{class_attr}>{escape(label)}</th>")
     ths = "".join(_th(label, cls) for label, cls in cols)
     return f"<thead><tr>{ths}</tr></thead>"
 
@@ -757,7 +758,7 @@ def generate_liens_utiles_html(md_path: str = LIENS_UTILES_MD) -> None:
          border-radius:4px;max-width:900px}
 .content h1{margin-top:0}
 .content ul{padding-left:1.4em}
-.content a{color:var(--accent)}"""
+.content a{display:inline-flex;align-items:center;min-height:24px;color:var(--accent)}"""
 
     for lang in LANGS:
         path = page_name(md_path, lang)  # liens_utiles.md / liens_utiles.en.md

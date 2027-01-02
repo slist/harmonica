@@ -4,7 +4,7 @@
     <p>{{ intro | safe }}</p>
     <p>{{ t('compat_explain') }}</p>
     <table>
-      <thead><tr><th>{{ t('compat_harmonica') }}</th><th>{{ t('compat_score') }}</th></tr></thead>
+      <thead><tr><th scope="col">{{ t('compat_harmonica') }}</th><th scope="col">{{ t('compat_score') }}</th></tr></thead>
       <tbody>
 {{ rows | safe }}      </tbody>
     </table>

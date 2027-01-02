@@ -15,6 +15,15 @@
 .theme-control label{font-weight:600}
 .theme-control select{padding:.3em .45em;border:1px solid var(--border);border-radius:4px;
                       background:var(--control-bg);color:var(--ink);font:inherit;cursor:pointer}
+.skip-link{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+.skip-link:focus{left:1em;top:1em;width:auto;height:auto;padding:.65em 1em;z-index:1000;
+                 background:var(--ink);color:var(--bg);border:2px solid var(--accent);border-radius:4px}
+.wcag-badge{display:flex;justify-content:center;margin:2em 0 1em}
+.wcag-badge a{display:inline-flex;align-items:center;gap:.45em;padding:.35em .65em;
+              border:1px solid var(--border);border-radius:4px;color:var(--muted);
+              background:var(--surface);text-decoration:none;font-size:.82em;font-weight:600}
+.wcag-badge a:hover,.wcag-badge a:focus-visible{color:var(--accent);border-color:var(--accent)}
+.wcag-badge strong{color:var(--ink)}
 body{margin:0;font-family:'Public Sans',sans-serif;background:var(--bg);color:var(--ink)}
 #player-bar{position:sticky;top:0;z-index:10;background:var(--surface);border-bottom:1px solid var(--border);
             box-shadow:0 2px 4px #0007;padding:.6em 1em;display:flex;flex-direction:column;gap:.5em}

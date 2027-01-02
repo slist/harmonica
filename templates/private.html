@@ -14,7 +14,7 @@
 </div>
 <div id="protected-content" style="display:none">
 {% include "partials/hero.html" %}
-<nav>
+<nav aria-label="{{ t('main_navigation') }}">
   <a href="{{ gammes_href }}">{{ t('nav_gammes') }}</a>
   <a href="{{ pages.links }}">{{ t('nav_links') }}</a>
   <a href="{{ pages.notes }}">{{ t('nav_notes') }}</a>
