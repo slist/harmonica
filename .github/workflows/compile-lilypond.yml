@@ -243,10 +243,19 @@ jobs:
           echo "urls=${urls}" >> "${GITHUB_OUTPUT}"
 
       - name: Check WCAG 2.2 AA
+        id: wcag
         uses: shibley/accessibility-scan-action@e92deb6b31bb19c64197af13ff4a58e52c2aea75 # v1.0.1
         with:
           url: ${{ steps.wcag_urls.outputs.urls }}
           fail-on: serious
+
+      - name: Upload WCAG report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: wcag-report
+          path: ${{ runner.temp }}/a11y-report.json
+          if-no-files-found: ignore
 
       - name: Stop local site
         if: always()
