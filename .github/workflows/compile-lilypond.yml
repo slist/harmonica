@@ -245,10 +245,10 @@ jobs:
             kill "$(cat /tmp/harmonica-http.pid)" 2>/dev/null || true
           fi
 
-      - name: Check for broken links in generated pages
+      - name: Check internal and external links in generated pages
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --offline --no-progress 'output/**/*.html'
+          args: --no-progress --timeout 20 --retry 2 --accept 200,204,206,301,302,307,308,403,429 'output/**/*.html'
           fail: true
 
       - name: Upload compiled files as artifact

@@ -38,7 +38,7 @@ J'aime beaucoup jouer de l'harmonica, et les ressources disponibles sur Internet
 - <https://fr.scoutwiki.org>
 - <https://www.petiteguitare.fr/>
 - <https://partitions-domaine-public.fr/>
-- https://fr.sheetmusicdirect.com/
+- <https://fr.sheetmusicdirect.com/>
 <!--
 - <https://harmonica12.fr/> (Harmonica chromatique, mais site en erreur en ce moment :-< )
 - <https://www.rhapsody.fr/> (plein d'erreurs)
@@ -106,6 +106,6 @@ J'aime beaucoup jouer de l'harmonica, et les ressources disponibles sur Internet
 
 - <https://www.free-scores.com>
 - <https://musescore.com/>
-- https://itsybitsykidsmusic.com/
-- https://harptabs.com/
-- https://riffspot.com/ More for Guitar, ukulele...
+- <https://itsybitsykidsmusic.com/>
+- <https://harptabs.com/>
+- <https://riffspot.com/> More for Guitar, ukulele...
