@@ -211,6 +211,34 @@ jobs:
           PRIVATE_PASSWORD: ${{ secrets.PRIVATE_PASSWORD }}
         run: python generate_index.py
 
+      - name: Start local site for accessibility checks
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 --directory output \
+            >/tmp/harmonica-http.log 2>&1 &
+          echo $! >/tmp/harmonica-http.pid
+
+      - name: Prepare WCAG scan URLs
+        id: wcag_urls
+        run: |
+          urls=$(find output -type f -name '*.html' \
+            -printf '%P\n' \
+            | sed 's#^#http://127.0.0.1:8765/#' \
+            | paste -sd' ' -)
+          echo "urls=${urls}" >> "${GITHUB_OUTPUT}"
+
+      - name: Check WCAG 2.2 AA
+        uses: shibley/accessibility-scan-action@e92deb6b31bb19c64197af13ff4a58e52c2aea75 # v1
+        with:
+          url: ${{ steps.wcag_urls.outputs.urls }}
+          fail-on: serious
+
+      - name: Stop local site
+        if: always()
+        run: |
+          if [ -f /tmp/harmonica-http.pid ]; then
+            kill "$(cat /tmp/harmonica-http.pid)" 2>/dev/null || true
+          fi
+
       - name: Check for broken links in generated pages
         uses: lycheeverse/lychee-action@v2
         with:
